@@ -28,9 +28,11 @@ Source d'origine : `Emmanuelbernabe/popina-3d`, commit `e85b9f7` (19/11/2026).
 
 Comportement de la section Webflow `Matériel 3D [Section]` : défilement épinglé, fiche active, rendu 3D (Three.js r147),
 vue d'ensemble, images de secours. Le contenu (textes, visuels, réglages 3D) est dans les components Webflow,
-pas dans ce fichier. Le CSS de comportement est injecté par le script (styles visuels = classes Webflow `materiel3d_*`).
+pas dans ce fichier. Le CSS de mise en page (`dist/materiel3d.css`) est copié dans l'embed « CSS Matériel 3D » du component
+(il doit s'appliquer avant le script) ; les styles visuels sont des classes Webflow `materiel3d_*`.
+Si `dist/materiel3d.css` change, recoller son contenu dans cet embed (entre `<style data-materiel3d-css>` et `</style>`).
 
-Branchement : script hébergé enregistré dans Webflow (« Materiel3D »), appliqué à la page en pied de page,
+Branchement : script hébergé enregistré dans Webflow (« Materiel3D »), appliqué à la page dans le `<head>` avec `defer`,
 URL jsDelivr figée sur un commit + hash d'intégrité SRI.
 
 Mettre à jour le script :

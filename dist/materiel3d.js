@@ -30,75 +30,10 @@
   const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  /* ============ CSS DE COMPORTEMENT ============ */
-  /* Les styles visuels de base sont des classes Webflow. Ici : uniquement ce qui dépend
-     de l'état (épinglage, fiche active, vue d'ensemble, mobile en carrousel). */
-  const CSS = `
-.section_materiel3d{--m3d-ease:cubic-bezier(.23,1,.32,1)}
-.section_materiel3d.is-ready .materiel3d_stage{position:sticky;top:var(--m3d-nav-h,0px);height:calc(100vh - var(--m3d-nav-h,0px));height:calc(100dvh - var(--m3d-nav-h,0px));overflow:hidden;overflow:clip}
-.section_materiel3d.is-ready .materiel3d_inner{height:100%}
-.section_materiel3d.is-ready .materiel3d_layout,.section_materiel3d.is-ready .materiel3d_overview{position:absolute;top:0;left:0;right:0;bottom:0;min-height:0}
-.section_materiel3d.is-ready .materiel3d_layout{transition:opacity 300ms var(--m3d-ease),transform 520ms var(--m3d-ease)}
-.section_materiel3d.is-ready .materiel3d_overview{opacity:0;pointer-events:none;transition:opacity 360ms var(--m3d-ease)}
-.section_materiel3d.is-ready[data-m3d-state="overview"] .materiel3d_layout{opacity:0;pointer-events:none;transform:scale(.96) translateY(-12px)}
-.section_materiel3d.is-ready[data-m3d-state="overview"] .materiel3d_overview{opacity:1;pointer-events:auto}
-.section_materiel3d.is-ready .materiel3d_list{align-self:center;max-height:calc(100dvh - var(--m3d-nav-h,0px) - 96px)}
-.section_materiel3d.is-ready .materiel3d_product{padding:1.25rem;cursor:default;user-select:none}
-.section_materiel3d.is-ready .materiel3d_product.is-active{padding:1.5rem}
-.section_materiel3d.is-ready .materiel3d_product-label{display:block}
-.section_materiel3d.is-ready .materiel3d_product.is-active .materiel3d_product-label{display:none}
-.section_materiel3d.is-ready .materiel3d_product-content{grid-template-rows:0fr;opacity:0}
-.section_materiel3d.is-ready .materiel3d_product.is-active .materiel3d_product-content{grid-template-rows:1fr;opacity:1;transition-delay:60ms}
-.m3d-poster{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;user-select:none;transition:opacity 400ms var(--m3d-ease)}
-.m3d-poster.is-shown{opacity:1}
-.m3d-canvas{position:absolute;top:0;left:0;width:100%!important;height:100%!important;display:block;cursor:grab;touch-action:pan-y}
-.m3d-canvas.is-dragging{cursor:grabbing}
-.materiel3d_arrow{user-select:none;-webkit-tap-highlight-color:transparent}
-.materiel3d_arrow:hover{background-color:var(--color-brand--secondary,#f2f2e5)}
-.materiel3d_arrow.is-next:hover{background-color:#0028c1}
-.materiel3d_arrow:active{transform:scale(.94)}
-.materiel3d_arrow:focus-visible{outline:2px solid var(--color-brand--primary,#0036ed);outline-offset:3px}
-.materiel3d_arrow[aria-disabled="true"]{opacity:.35;cursor:not-allowed;pointer-events:none}
-.materiel3d_arrow.is-next[aria-disabled="true"]{background-color:rgba(0,54,237,.3)}
-.m3d-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 16px 20px;border-radius:var(--_responsive---border-radius--normal,1rem);background-color:var(--color-brand--secondary,#f2f2e5);cursor:default;transition:background-color 320ms var(--m3d-ease),transform 320ms var(--m3d-ease)}
-.m3d-card:hover{background-color:#ececdc;transform:translateY(-2px)}
-.m3d-card canvas{display:block;width:100%;aspect-ratio:11/12;background:center/contain no-repeat}
-.m3d-card .tag{align-self:center}
-.m3d-card-name{margin:0;font-family:var(--_typography---font-family--secondary-font,inherit);font-size:1.125rem;font-weight:700;line-height:1.25;text-align:center}
-.section_materiel3d.is-ready .materiel3d_overview-head,.section_materiel3d.is-ready .m3d-card,.section_materiel3d.is-ready .materiel3d_overview-cta{opacity:0;transform:translateY(24px) scale(.98);transition:opacity 220ms var(--m3d-ease),transform 220ms var(--m3d-ease)}
-.section_materiel3d.is-ready[data-m3d-state="overview"] .materiel3d_overview-head,.section_materiel3d.is-ready[data-m3d-state="overview"] .m3d-card,.section_materiel3d.is-ready[data-m3d-state="overview"] .materiel3d_overview-cta{opacity:1;transform:none;transition:opacity 480ms var(--m3d-ease),transform 600ms var(--m3d-ease)}
-.section_materiel3d.is-ready[data-m3d-state="overview"] .materiel3d_overview-head{transition-delay:40ms}
-.section_materiel3d.is-ready[data-m3d-state="overview"] .m3d-card:nth-child(1){transition-delay:90ms}
-.section_materiel3d.is-ready[data-m3d-state="overview"] .m3d-card:nth-child(2){transition-delay:130ms}
-.section_materiel3d.is-ready[data-m3d-state="overview"] .m3d-card:nth-child(3){transition-delay:170ms}
-.section_materiel3d.is-ready[data-m3d-state="overview"] .m3d-card:nth-child(4){transition-delay:210ms}
-.section_materiel3d.is-ready[data-m3d-state="overview"] .m3d-card:nth-child(5){transition-delay:250ms}
-.section_materiel3d.is-ready[data-m3d-state="overview"] .materiel3d_overview-cta{transition-delay:300ms}
-@media (max-width:991px){
-.section_materiel3d.is-ready .materiel3d_layout{grid-template-rows:minmax(0,1fr) auto auto;align-items:stretch;padding:max(16px,env(safe-area-inset-top,0px)) 0 max(20px,env(safe-area-inset-bottom,0px));transition:none}
-.section_materiel3d.is-ready .materiel3d_viz{height:auto;min-height:0}
-.section_materiel3d.is-ready .materiel3d_list{position:relative;display:block;height:var(--m3d-card-h,300px);max-height:none;min-width:0;padding:0;overflow:visible}
-.section_materiel3d.is-ready .materiel3d_product,.section_materiel3d.is-ready .materiel3d_product.is-active{--m3d-card-w:min(420px,calc(100vw - 48px));position:absolute;bottom:0;left:50%;width:var(--m3d-card-w);height:var(--m3d-card-h,300px);margin-left:calc(var(--m3d-card-w)/-2);min-height:0;padding:1.5rem;justify-content:flex-start;overflow:hidden;transition:opacity 320ms var(--m3d-ease),transform 420ms var(--m3d-ease)}
-.section_materiel3d.is-ready .materiel3d_product .materiel3d_product-label{display:none}
-.section_materiel3d.is-ready .materiel3d_product .materiel3d_product-content{grid-template-rows:1fr;opacity:1;transition:none}
-.section_materiel3d.is-ready .materiel3d_product:not(.is-active){opacity:0;pointer-events:none}
-.section_materiel3d.is-ready .materiel3d_product[data-m3d-role="before"]{transform:translateX(-32px)}
-.section_materiel3d.is-ready .materiel3d_product[data-m3d-role="after"]{transform:translateX(32px)}
-.section_materiel3d.is-ready .materiel3d_overview{bottom:auto;min-height:100%;will-change:transform}
-.m3d-card,.m3d-card:hover{display:grid;grid-template-columns:minmax(0,1fr) 112px;grid-template-areas:"name viz" "chip viz";column-gap:12px;row-gap:12px;align-items:center;padding:12px 12px 12px 16px;border:1px solid rgba(28,28,28,.1);border-radius:.75rem;background-color:var(--color-neutral--white,#fdfdfc);transform:none;pointer-events:none}
-.m3d-card canvas{grid-area:viz;width:112px;height:112px;aspect-ratio:auto}
-.m3d-card-name{grid-area:name;align-self:end;text-align:left}
-.m3d-card .tag{grid-area:chip;align-self:start;justify-self:start}
-}
-@media (prefers-reduced-motion:reduce){
-.section_materiel3d,.section_materiel3d *{transition-duration:.01ms!important}
-.section_materiel3d.is-ready .materiel3d_layout,.section_materiel3d.is-ready .materiel3d_overview-head,.section_materiel3d.is-ready .m3d-card,.section_materiel3d.is-ready .materiel3d_overview-cta{transform:none!important}
-}`;
-  const styleEl = document.createElement("style");
-  styleEl.setAttribute("data-materiel3d-css", "");
-  styleEl.textContent = CSS;
-  document.head.appendChild(styleEl);
-
+  /* Le CSS de mise en page (épinglage, fiche active, mobile) est dans le component
+     Webflow (embed de style) : il s'applique dès le rendu, sans attendre ce script.
+     Source : dist/materiel3d.css */
+  
   /* ============ DOM ============ */
   const stage = section.querySelector(".materiel3d_stage");
   const layout = section.querySelector(".materiel3d_layout");
