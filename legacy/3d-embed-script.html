@@ -1,0 +1,1390 @@
+<style>
+  /* ---------- Tokens Figma (Popina x Ouiflow), limités à la section ---------- */
+  .duo {
+    --primary: var(--color-brand--primary, #0036ed);
+    --primary-hover: #0028C1;
+    --black: #1C1C1C;
+    --white: #FDFDFC;
+    --cream: #F2F2E5;
+    --cream-hover: #ECECDC;
+    --text-ink: #1C1C1C;
+    --text-muted: #666666;
+    --divider: #E0E0D9;
+    --stroke: rgba(28, 28, 28, 0.1);
+    --radius-xxs: 4px;
+    --radius-m: 12px;
+    --radius-l: 20px;
+    --radius-xl: 24px;
+    --radius-pill: 999px;
+    --font-primary: 'Poppins', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --font-secondary: 'Spacegrotesk', 'Space Grotesk', 'Poppins', system-ui, sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --spring-fast: 200ms var(--ease-out);
+    --spring: 320ms var(--ease-out);
+    --spring-slow: 480ms var(--ease-out);
+  }
+  .duo, .duo * { box-sizing: border-box; }
+  .duo {
+    color: var(--text-ink);
+    font-family: var(--font-primary);
+    font-size: 16px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  .duo img { max-width: 100%; }
+  .duo button {
+    font-family: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .duo :focus { outline: none; }
+  .duo :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+  /* ---------- SCROLL-PIN SECTION ---------- */
+  .duo { position: relative; width: 100%; }
+  .duo-stage {
+    position: sticky;
+    /* --duo-nav-h = hauteur du menu fixe (.top-wrapper), mesurée en JS.
+       dvh : suit l'apparition / disparition de la barre Safari iOS */
+    top: var(--duo-nav-h, 0px);
+    height: calc(100vh - var(--duo-nav-h, 0px));
+    height: calc(100dvh - var(--duo-nav-h, 0px));
+    background: var(--white);
+    overflow: hidden;
+    overflow: clip;
+  }
+  .duo-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  /* ---------- STATE SCREENS ---------- */
+  .state {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--spring);
+  }
+  .state[data-active="true"] { opacity: 1; pointer-events: auto; }
+
+  .state .state-grid {
+    transition: transform 520ms var(--ease-out), opacity 420ms var(--ease-out);
+  }
+  .state[data-state-index="5"] { transition: opacity 360ms var(--ease-out); }
+
+  .state-overview .overview-head,
+  .state-overview .overview-item,
+  .state-overview .overview-cta {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+  .state[data-active="true"] .state-overview .overview-head,
+  .state[data-active="true"] .state-overview .overview-item,
+  .state[data-active="true"] .state-overview .overview-cta {
+    opacity: 1;
+    transform: none;
+    transition: opacity 480ms var(--ease-out), transform 600ms var(--ease-out);
+  }
+  .state[data-active="true"] .overview-head { transition-delay: 40ms; }
+  .state[data-active="true"] .overview-item:nth-child(1) { transition-delay: 90ms; }
+  .state[data-active="true"] .overview-item:nth-child(2) { transition-delay: 130ms; }
+  .state[data-active="true"] .overview-item:nth-child(3) { transition-delay: 170ms; }
+  .state[data-active="true"] .overview-item:nth-child(4) { transition-delay: 210ms; }
+  .state[data-active="true"] .overview-item:nth-child(5) { transition-delay: 250ms; }
+  .state[data-active="true"] .overview-cta { transition-delay: 300ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .state .state-grid,
+    .state-overview .overview-head,
+    .state-overview .overview-item,
+    .state-overview .overview-cta { transform: none !important; }
+  }
+
+  .state-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 360px 1fr 44px;
+    grid-template-areas: "pills viz arrows";
+    gap: 40px;
+    align-items: center;
+    padding: 48px 32px 48px 56px;
+  }
+
+  /* ---------- PILLS STACK (left column) ---------- */
+  .pill-stack {
+    grid-area: pills;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-self: center;
+    max-height: calc(100dvh - var(--duo-nav-h, 0px) - 96px);
+  }
+  .pill {
+    background: var(--cream);
+    border-radius: var(--radius-l);
+    padding: 20px;
+    cursor: default;
+    user-select: none;
+    text-align: left;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 56px;
+    transition: background var(--spring), transform 140ms var(--ease-out), padding var(--spring);
+  }
+  .pill[data-active="true"] { padding: 24px; }
+
+  .pill-label {
+    font-family: var(--font-secondary);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1;
+  }
+  .pill[data-active="true"] .pill-label { display: none; }
+
+  .pill-expanded {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--spring-slow),
+      opacity var(--spring);
+  }
+  .pill[data-active="true"] .pill-expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition-delay: 60ms;
+  }
+  .pill-expanded-inner {
+    overflow: hidden;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--primary);
+    color: var(--white);
+    border-radius: var(--radius-xxs);
+    font-family: var(--font-secondary);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1;
+    align-self: flex-start;
+    white-space: nowrap;
+  }
+
+  .pill-title {
+    font-family: var(--font-secondary);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-ink);
+    margin: 0;
+  }
+  .pill-subtitle {
+    font-family: var(--font-primary);
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin: 0;
+  }
+  .pill-divider {
+    height: 1px;
+    background: var(--divider);
+    margin: 0;
+  }
+  .pill-bullets {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pill-bullets li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-family: var(--font-primary);
+    font-size: 14px;
+    color: var(--text-ink);
+    line-height: 1.4;
+  }
+  .pill-bullets li::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--primary);
+    margin-top: 8px;
+  }
+
+  /* ---------- 3D STAGE (center column) ---------- */
+  .viz {
+    grid-area: viz;
+    position: relative;
+    height: 100%;
+    min-height: 0;
+  }
+  .viz-canvas {
+    cursor: grab;
+    touch-action: pan-y;
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+  .viz-canvas.is-dragging { cursor: grabbing; }
+  /* Image de secours : visible tant que le modèle 3D n'est pas prêt (ou si la 3D ne charge pas) */
+  .viz-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    transition: opacity 400ms var(--ease-out);
+  }
+  .viz.is-3d-ready .viz-poster { opacity: 0; }
+
+  /* ---------- ARROWS (right column) ---------- */
+  .arrows {
+    grid-area: arrows;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-self: center;
+    justify-self: center;
+  }
+  .arrow-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-m);
+    background: var(--white);
+    color: var(--text-ink);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-primary);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
+    transition: background var(--spring), transform 140ms var(--ease-out), opacity var(--spring);
+  }
+  .arrow-btn:hover { background: var(--cream); }
+  .arrow-btn:active { transform: scale(0.94); }
+  .arrow-btn.is-next {
+    background: var(--primary);
+    color: var(--white);
+  }
+  .arrow-btn.is-next:hover { background: var(--primary-hover); }
+  .arrow-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .arrow-btn.is-next:disabled { background: rgba(0, 54, 237, 0.3); }
+
+  /* ---------- OVERVIEW STATE ---------- */
+  .state-overview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    padding: 48px 56px;
+  }
+  .overview-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    max-width: 900px;
+    text-align: center;
+  }
+  .overview-title {
+    font-family: var(--font-secondary);
+    font-size: clamp(28px, 3.6vw, 44px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-ink);
+    margin: 0;
+    text-wrap: balance;
+  }
+  .overview-head .chip,
+  .overview-item .chip { align-self: center; }
+  .overview-subtitle {
+    font-family: var(--font-primary);
+    font-size: 17px;
+    color: var(--text-muted);
+    margin: 0;
+    max-width: 900px;
+    line-height: 1.5;
+  }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    width: 100%;
+    max-width: 1488px;
+  }
+  /* Cartes de la vue d'ensemble : non cliquables, seul le survol fait tourner le modèle */
+  .duo .overview-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    background: var(--cream);
+    border-radius: var(--radius-l);
+    padding: 24px 16px 20px;
+    cursor: default;
+    transition: background var(--spring), transform var(--spring);
+  }
+  .duo .overview-item:hover {
+    background: var(--cream-hover);
+    transform: translateY(-2px);
+  }
+  .duo .overview-item:active { transform: translateY(0) scale(0.99); }
+  .overview-item canvas {
+    width: 100%;
+    aspect-ratio: 11 / 12;
+    display: block;
+    background: center / contain no-repeat;
+  }
+  .overview-item-name {
+    font-family: var(--font-secondary);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-ink);
+    margin: 0;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .overview-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 20px;
+    background: var(--primary);
+    color: var(--white);
+    border-radius: var(--radius-xxs);
+    font-family: var(--font-secondary);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    transition: transform 140ms var(--ease-out), background var(--spring);
+  }
+  .overview-cta:hover { background: var(--primary-hover); }
+  .overview-cta:active { transform: scale(0.97); }
+  .overview-cta svg { width: 16px; height: 16px; }
+
+  /* ---------- MOBILE (< 900px) ---------- */
+  .arrow-btn .g-h { display: none; }
+
+  @media (max-width: 900px) {
+    .state-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto auto;
+      grid-template-areas: "viz" "pills" "arrows";
+      gap: 16px;
+      align-items: stretch;
+      padding:
+        max(16px, env(safe-area-inset-top, 0px))
+        0
+        max(20px, env(safe-area-inset-bottom, 0px))
+        0;
+    }
+    .viz {
+      height: auto;
+      min-height: 0;
+      margin-left: max(16px, env(safe-area-inset-left, 0px));
+      margin-right: max(16px, env(safe-area-inset-right, 0px));
+    }
+    .arrows {
+      flex-direction: row;
+      justify-self: center;
+      align-self: start;
+      gap: 16px;
+    }
+    .arrow-btn .g-v { display: none; }
+    .arrow-btn .g-h { display: inline; }
+
+    .pill-stack {
+      position: relative;
+      display: block;
+      height: var(--card-h, 300px);
+      max-height: none;
+      min-width: 0;
+      overflow: visible;
+    }
+    .state:not([data-state-index="5"]) { transition: none; }
+    .pill,
+    .pill[data-active="true"] {
+      --card-w: min(420px, calc(100vw - 48px));
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: var(--card-w);
+      height: var(--card-h, 300px);
+      margin-left: calc(var(--card-w) / -2);
+      min-height: 0;
+      padding: 24px;
+      justify-content: flex-start;
+      overflow: hidden;
+      transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out);
+    }
+    .pill .pill-label { display: none; }
+    .pill .pill-expanded { grid-template-rows: 1fr; opacity: 1; transition: none; }
+    .pill:not([data-role="active"]) { opacity: 0; pointer-events: none; }
+    .pill[data-role="before"] { transform: translateX(-32px); }
+    .pill[data-role="after"] { transform: translateX(32px); }
+    .pill-expanded-inner { gap: 12px; }
+    .pill-title { font-size: 22px; }
+    .pill-subtitle { font-size: 15px; }
+    .pill-bullets { gap: 6px; }
+    .pill-bullets li { font-size: 13px; }
+
+    /* Vue d'ensemble : liste verticale, défilement piloté par le scroll (translateY en JS), sans clic */
+    .state-overview {
+      justify-content: flex-start;
+      align-items: stretch;
+      gap: 24px;
+      min-height: 100%;
+      padding: 32px 16px;
+      will-change: transform;
+    }
+    .overview-head {
+      align-items: flex-start;
+      text-align: left;
+      gap: 12px;
+      max-width: none;
+      padding: 0 4px;
+    }
+    .overview-head .chip { align-self: flex-start; }
+    .overview-head .chip,
+    .overview-item .chip {
+      padding: 11px 14px;
+      font-size: 13px;
+    }
+    .overview-title { font-size: 28px; }
+    .overview-subtitle { font-size: 15px; }
+    .overview-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: none;
+    }
+    .duo .overview-item,
+    .duo .overview-item:hover,
+    .duo .overview-item:active {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 112px;
+      grid-template-areas: "name viz" "chip viz";
+      column-gap: 12px;
+      row-gap: 12px;
+      align-items: center;
+      padding: 12px 12px 12px 16px;
+      background: var(--white);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-m);
+      cursor: default;
+      pointer-events: none;
+    }
+    .overview-item canvas {
+      grid-area: viz;
+      width: 112px;
+      height: 112px;
+      aspect-ratio: auto;
+    }
+    .overview-item-name {
+      grid-area: name;
+      align-self: end;
+      text-align: left;
+    }
+    .overview-item .chip {
+      grid-area: chip;
+      align-self: start;
+      justify-self: start;
+    }
+    .overview-cta { align-self: center; }
+  }
+
+  /* Produit quitté vers la vue d'ensemble : fondu + recul, aussi sur mobile (pas de flash blanc) */
+  .state[data-leaving="true"] { transition: opacity 300ms var(--ease-out); }
+  .state[data-leaving="true"] .state-grid { transform: scale(0.96) translateY(-12px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pill { transition: opacity 200ms ease !important; }
+  }
+
+  @media (max-width: 560px) {
+    .pill-title { font-size: 22px; }
+    .chip { font-size: 12px; padding: 6px 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .duo * { transition-duration: 0.01ms !important; }
+  }
+
+  .duo [hidden] { display: none !important; }
+
+  /* Titre H2 de la section : lu par Google et les lecteurs d'écran, invisible à l'écran.
+     Seuls les 5 noms de produits de la vue d'ensemble sont des H3 (pas de doublons). */
+  .duo-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+
+<section class="duo" id="duo" aria-labelledby="duoHeading">
+  <h2 class="duo-sr-only" id="duoHeading">Tout le matériel Popina</h2>
+  <div class="duo-stage">
+    <div class="duo-inner" id="duoInner"></div>
+  </div>
+</section>
+
+<script>
+(() => {
+/* Garde : une seule initialisation, même si l'embed est dupliqué */
+if (window.__duoInit || !document.getElementById("duo")) return;
+window.__duoInit = true;
+
+/* ============ DATA ============ */
+/* Modèles 3D : dépôt Ouiflow/popina-3d, figés sur le commit 58c044a (pour une mise à jour : remplacer le hash) */
+const duoGlbBase = "https://cdn.jsdelivr.net/gh/Ouiflow/popina-3d@58c044aa9afef06a867b023fdaab3f039576e61c/glb/";
+const duoThreeBase = "https://cdn.jsdelivr.net/npm/three@0.147.0/";
+/* Images de secours (rendues depuis les modèles 3D, hébergées dans les assets Webflow) */
+const duoImgBase = "https://cdn.prod.website-files.com/6abb79925881f30906a127ec/";
+const duoProducts = [
+  {
+    id: "caisse-t3",
+    poster: duoImgBase + "6b085fe2ef77c15d8f242728_popina-3d-caisse-t3-main.webp",
+    thumb: duoImgBase + "6b085fe28de036951979a628_popina-3d-caisse-t3-mini.webp",
+    short: "Caisse T3",
+    chip: "Caisse enregistreuse",
+    title: "Caisse T3",
+    subtitle: "Terminal tactile double écran pour votre comptoir.",
+    bullets: [
+      "Double écran tactile commerçant et retour client",
+      "Imprimante à tickets thermique ultra-rapide",
+      "Design compact en fonte d’aluminium anodisé"
+    ],
+    glb: "caisse_popina_T3_avec_ecran.glb",
+    rotY: 0, rotX: 0, fit: 1.35, camY: 0.1, lookY: 0
+  },
+  {
+    id: "sunmi-p3h",
+    poster: duoImgBase + "6b085fe374949aef510fd878_popina-3d-sunmi-p3h-main.webp",
+    thumb: duoImgBase + "6b085fe308090a71ace01e97_popina-3d-sunmi-p3h-mini.webp",
+    short: "Sunmi P3H",
+    chip: "Terminal de paiement",
+    title: "Sunmi P3H",
+    subtitle: "TPE mobile tout-en-un avec imprimante embarquée.",
+    bullets: [
+      "CB, sans contact, Apple Pay et QR code",
+      "Autonomie longue durée pour un service continu",
+      "Format ergonomique antidérapant"
+    ],
+    glb: "SUNMI_P3H.glb",
+    rotY: 0, rotX: 1.5708, fit: 1.3, camY: 0.1, lookY: 0
+  },
+  {
+    id: "p2-lite-se",
+    poster: duoImgBase + "6b085fe28de036951979a63b_popina-3d-p2-lite-se-main.webp",
+    thumb: duoImgBase + "6b085fe27d5ce1481aa1712b_popina-3d-p2-lite-se-mini.webp",
+    short: "P2 Lite SE",
+    chip: "Pad de commande",
+    title: "P2 Lite SE",
+    subtitle: "Tablette ultra-légère pour la prise de commande en salle.",
+    bullets: [
+      "Écran 6″ lisible en plein soleil",
+      "Résiste aux chutes, chocs et projections",
+      "Commandes envoyées en cuisine instantanément"
+    ],
+    glb: "P2LITE_SE.glb",
+    rotY: 1.5708, rotX: 0, fit: 1.3, camY: 0.1, lookY: 0
+  },
+  {
+    id: "p2-mini",
+    poster: duoImgBase + "6b085fe27d5ce1481aa1713e_popina-3d-p2-mini-main.webp",
+    thumb: duoImgBase + "6b085fe374949aef510fd865_popina-3d-p2-mini-mini.webp",
+    short: "P2 Mini",
+    chip: "Mini TPE de poche",
+    title: "P2 Mini",
+    subtitle: "Terminal nomade ultra-compact pour vos équipes.",
+    bullets: [
+      "Se glisse dans un tablier",
+      "4G et Wi-Fi pour encaisser à table",
+      "Paiement sans contact NFC instantané"
+    ],
+    glb: "TONE_P2SE.glb",
+    rotY: 0, rotX: 0, fit: 1.3, camY: 0.1, lookY: 0
+  },
+  {
+    id: "borne",
+    poster: duoImgBase + "6b085fe13949a9a35f2a3e64_popina-3d-borne-main.webp",
+    thumb: duoImgBase + "6b085fe13949a9a35f2a3e77_popina-3d-borne-mini.webp",
+    short: "Popina Kiosk",
+    chip: "Borne de commande",
+    title: "Popina Kiosk",
+    subtitle: "Borne autonome pour fluidifier vos files d’attente.",
+    bullets: [
+      "Prise de commande en libre-service",
+      "Panier moyen jusqu’à +25 %",
+      "Paiement CB et NFC sécurisé intégré"
+    ],
+    glb: "borne_sunmi_v2.glb",
+    rotY: 1.5708, rotX: 0, fit: 0.58, camY: 0.52, lookY: 0.58
+  }
+];
+const duoTotalStates = duoProducts.length + 1;
+const duoOverviewIndex = duoProducts.length;
+const duoThreeQuarter = -0.55;
+
+/* ============ STATE ============ */
+let duoState = 0;
+let duoThreeReady = false;
+let duoThreePromise = null;
+let duoRenderer = null;
+let duoScene = null;
+let duoCamera = null;
+let duoGltfLoader = null;
+let duoCurrentModel = null;
+const duoLoadedModels = new Map();
+const duoLoadingPromises = new Map();
+const duoRotation = { y: duoThreeQuarter };
+let duoCrossfade = 1;
+let duoCamDist = 3.4, duoCamDistTarget = 3.4;
+let duoCamY = 0.1, duoCamYTarget = 0.1;
+let duoLookY = 0, duoLookYTarget = 0;
+let duoEnterDir = 1, duoEntryY = 0, duoEntrySpin = 0;
+let duoTiltX = 0, duoTiltY = 0, duoTiltXTarget = 0, duoTiltYTarget = 0;
+let duoUserRot = 0, duoUserVel = 0, duoDragging = false, duoZoom = 1, duoZoomTarget = 1;
+let duoIsVisible = false, duoLoopRunning = false, duoLastTs = 0;
+let duoMainW = 0, duoMainH = 0, duoMainRatio = 0;
+let duoNavHeight = 0, duoStageHeight = 0, duoSlotPx = 0;
+let duoOverviewOverflow = 0, duoOverviewExtra = 0, duoOverviewOffset = 0;
+let duoNavigationSource = "scroll", duoScrollTarget = null, duoScrollTimer = null;
+let duoGestureLocked = false, duoGestureTimer = null, duoLastGestureTs = 0, duoLastTouchTs = 0;
+let duoMiniRenderer = null, duoMiniScene = null, duoMiniCamera = null, duoMiniW = 0, duoMiniH = 0;
+const duoMinis = duoProducts.map(() => ({ model: null, rot: duoThreeQuarter, speed: 0, hovered: false, dirty: true, ctx: null, w: 0, h: 0 }));
+
+/* ============ DOM ============ */
+const duoSection = document.getElementById("duo");
+const duoStage = duoSection.querySelector(".duo-stage");
+const duoInner = document.getElementById("duoInner");
+const duoNavbar = document.querySelector(".top-wrapper");
+const duoMobileMQ = window.matchMedia("(max-width: 900px)");
+const duoReduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const duoFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+duoProducts.forEach((prod, stateIdx) => {
+  const stateEl = document.createElement("div");
+  stateEl.className = "state";
+  stateEl.dataset.stateIndex = stateIdx;
+  stateEl.dataset.active = stateIdx === 0 ? "true" : "false";
+  stateEl.innerHTML = `
+    <div class="state-grid">
+      <div class="pill-stack">
+        ${duoProducts.map((p, i) => `
+          <div class="pill" data-pill-index="${i}" data-active="${i === stateIdx ? "true" : "false"}">
+            <div class="pill-label">${p.short}</div>
+            <div class="pill-expanded">
+              <div class="pill-expanded-inner">
+                <span class="chip">${p.chip}</span>
+                <p class="pill-title">${p.title}</p>
+                <p class="pill-subtitle">${p.subtitle}</p>
+                <div class="pill-divider"></div>
+                <ul class="pill-bullets">
+                  ${p.bullets.map(b => `<li>${b}</li>`).join("")}
+                </ul>
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="viz"><img class="viz-poster" src="${prod.poster}" alt="${prod.title}, ${prod.chip.toLowerCase()} Popina" width="900" height="900" loading="lazy" decoding="async"></div>
+      <div class="arrows">
+        <button class="arrow-btn is-prev" type="button" aria-label="Produit précédent"><span class="g-v" aria-hidden="true">↑</span><span class="g-h" aria-hidden="true">←</span></button>
+        <button class="arrow-btn is-next" type="button" aria-label="Produit suivant"><span class="g-v" aria-hidden="true">↓</span><span class="g-h" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  `;
+  duoInner.appendChild(stateEl);
+});
+
+const duoOverviewEl = document.createElement("div");
+duoOverviewEl.className = "state";
+duoOverviewEl.dataset.stateIndex = duoOverviewIndex;
+duoOverviewEl.dataset.active = "false";
+duoOverviewEl.innerHTML = `
+  <div class="state-overview">
+    <div class="overview-head">
+      <span class="chip">Vue d’ensemble</span>
+      <p class="overview-title">Tout le matériel Popina</p>
+      <p class="overview-subtitle">Caisse, pad, terminaux et borne : tout s’intègre à votre caisse Popina, et nos techniciens l’installent chez vous.</p>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+    <a class="overview-cta" href="/reserver-une-demo">
+      Réserver une démo
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+`;
+duoInner.appendChild(duoOverviewEl);
+const duoOverviewContent = duoOverviewEl.querySelector(".state-overview");
+
+const duoOverviewGrid = document.getElementById("overviewGrid");
+duoProducts.forEach((p, i) => {
+  const item = document.createElement("div");
+  item.className = "overview-item";
+  item.innerHTML = `
+    <canvas role="img" aria-label="${p.title}" data-thumb="${p.thumb}"></canvas>
+    <span class="chip">${p.chip}</span>
+    <h3 class="overview-item-name">${p.short}</h3>
+  `;
+  item.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") duoMinis[i].hovered = true; });
+  item.addEventListener("pointerleave", () => { duoMinis[i].hovered = false; });
+  duoOverviewGrid.appendChild(item);
+});
+
+const duoMiniCanvases = Array.from(duoOverviewGrid.querySelectorAll("canvas"));
+const duoStateEls = Array.from(duoInner.querySelectorAll(".state"));
+const duoPillEls = Array.from(duoInner.querySelectorAll(".pill"));
+const duoPillStacks = Array.from(duoInner.querySelectorAll(".pill-stack"));
+const duoPrevBtns = Array.from(duoInner.querySelectorAll(".arrow-btn.is-prev"));
+const duoNextBtns = Array.from(duoInner.querySelectorAll(".arrow-btn.is-next"));
+
+const duoSharedCanvas = document.createElement("canvas");
+duoSharedCanvas.className = "viz-canvas";
+duoSharedCanvas.setAttribute("aria-label", "Visuel 3D du produit sélectionné");
+
+/* ============ THREE LOADING ============ */
+function duoPixelRatio() {
+  return Math.min(window.devicePixelRatio || 1, 1.5);
+}
+
+function duoLoadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
+function duoShowThumbs() {
+  duoMiniCanvases.forEach(c => { if (!c.dataset.drawn) c.style.backgroundImage = "url(\"" + c.dataset.thumb + "\")"; });
+}
+
+function duoLoadThree() {
+  if (duoThreePromise) return duoThreePromise;
+  duoShowThumbs();
+  duoThreePromise = duoLoadScript(duoThreeBase + "build/three.min.js")
+    .then(() => Promise.all([
+      duoLoadScript(duoThreeBase + "examples/js/loaders/GLTFLoader.js"),
+      duoLoadScript(duoThreeBase + "examples/js/loaders/DRACOLoader.js"),
+      duoLoadScript(duoThreeBase + "examples/js/environments/RoomEnvironment.js")
+    ]))
+    .then(duoInitThree)
+    .catch((err) => console.warn("duo : Three.js non chargé", err));
+  return duoThreePromise;
+}
+
+function duoCreateEnvironment(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const texture = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  return texture;
+}
+
+function duoAddLights(scene, keyIntensity, fillIntensity, ambientIntensity) {
+  const keyLight = new THREE.DirectionalLight(0xffffff, keyIntensity);
+  keyLight.position.set(2, 3, 2);
+  scene.add(keyLight);
+  if (fillIntensity > 0) {
+    const fillLight = new THREE.DirectionalLight(0xffffff, fillIntensity);
+    fillLight.position.set(-2, 1, -2);
+    scene.add(fillLight);
+  }
+  scene.add(new THREE.AmbientLight(0xffffff, ambientIntensity));
+}
+
+function duoSetupRenderer(renderer) {
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.setClearColor(0x000000, 0);
+}
+
+function duoInitThree() {
+  duoRenderer = new THREE.WebGLRenderer({ canvas: duoSharedCanvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  duoSetupRenderer(duoRenderer);
+
+  duoScene = new THREE.Scene();
+  duoCamera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+  duoScene.environment = duoCreateEnvironment(duoRenderer);
+  duoAddLights(duoScene, 1.2, 0.6, 0.3);
+
+  const dracoLoader = new THREE.DRACOLoader();
+  dracoLoader.setDecoderPath(duoThreeBase + "examples/js/libs/draco/gltf/");
+  duoGltfLoader = new THREE.GLTFLoader();
+  duoGltfLoader.setDRACOLoader(dracoLoader);
+
+  duoThreeReady = true;
+  const productIdx = Math.min(duoState, duoOverviewIndex - 1);
+  duoMoveCanvas(productIdx);
+  duoShowProduct(productIdx, false);
+  duoCamDist = duoCamDistTarget;
+  duoCamY = duoCamYTarget;
+  duoLookY = duoLookYTarget;
+  if (duoState === duoOverviewIndex) duoEnterOverview();
+  duoPreloadRemaining();
+  duoStartLoop();
+}
+
+function duoLoadProduct(p) {
+  if (duoLoadedModels.has(p.id)) return Promise.resolve(duoLoadedModels.get(p.id));
+  if (duoLoadingPromises.has(p.id)) return duoLoadingPromises.get(p.id);
+  const promise = new Promise((resolve) => {
+    duoGltfLoader.load(
+      duoGlbBase + p.glb,
+      (gltf) => {
+        const root = new THREE.Group();
+        const model = gltf.scene;
+        model.rotation.set(p.rotX, p.rotY, 0);
+        model.updateMatrixWorld(true);
+        const meshes = [];
+        model.traverse(n => { if (n.isMesh) meshes.push({ n, box: new THREE.Box3().setFromObject(n) }); });
+        const diag = b => b.getSize(new THREE.Vector3()).length();
+        const main = meshes.reduce((a, m) => diag(m.box) > diag(a.box) ? m : a, meshes[0]);
+        const zone = main.box.clone().expandByScalar(diag(main.box) * 0.25);
+        meshes.forEach(m => {
+          if (!zone.containsPoint(m.box.getCenter(new THREE.Vector3())) && m.n.parent) m.n.parent.remove(m.n);
+        });
+        const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+        model.scale.setScalar(1.8 / Math.max(size.x, size.y, size.z));
+        const center = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
+        model.position.sub(center);
+        root.add(model);
+        const entry = { root, product: p };
+        duoLoadedModels.set(p.id, entry);
+        resolve(entry);
+      },
+      undefined,
+      (err) => {
+        console.warn("duo : modèle non chargé", p.glb, err);
+        resolve(null);
+      }
+    );
+  });
+  duoLoadingPromises.set(p.id, promise);
+  return promise;
+}
+
+function duoPreloadRemaining() {
+  const next = duoProducts.find(p => !duoLoadingPromises.has(p.id));
+  if (!next) return;
+  const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 200));
+  idle(() => duoLoadProduct(next).then(duoPreloadRemaining));
+}
+
+/* ============ MAIN VIEW ============ */
+function duoTargetCamera(p) {
+  duoCamDistTarget = (0.9 / Math.tan(duoCamera.fov * Math.PI / 360)) * p.fit;
+  duoCamYTarget = p.camY;
+  duoLookYTarget = p.lookY;
+}
+
+function duoSizeRenderer() {
+  if (!duoRenderer || !duoSharedCanvas.parentElement) return;
+  const w = Math.max(1, duoSharedCanvas.clientWidth);
+  const h = Math.max(1, duoSharedCanvas.clientHeight);
+  const ratio = duoPixelRatio();
+  if (w === duoMainW && h === duoMainH && ratio === duoMainRatio) return;
+  duoMainW = w;
+  duoMainH = h;
+  duoMainRatio = ratio;
+  duoRenderer.setPixelRatio(ratio);
+  duoRenderer.setSize(w, h, false);
+  duoCamera.aspect = w / h;
+  duoCamera.updateProjectionMatrix();
+}
+
+function duoMoveCanvas(idx) {
+  if (!duoThreeReady || idx === duoOverviewIndex) return;
+  const targetViz = duoStateEls[idx].querySelector(".viz");
+  if (targetViz && duoSharedCanvas.parentElement !== targetViz) {
+    targetViz.appendChild(duoSharedCanvas);
+    duoSizeRenderer();
+  }
+}
+
+function duoShowProduct(idx, smooth) {
+  if (!duoThreeReady || idx === duoOverviewIndex) return;
+  const p = duoProducts[idx];
+  duoTargetCamera(p);
+  /* Modèle pas encore chargé : on retire l'ancien pour laisser voir l'image de secours */
+  if (duoCurrentModel && !duoLoadedModels.has(p.id)) { duoScene.remove(duoCurrentModel); duoCurrentModel = null; }
+  duoLoadProduct(p).then(entry => {
+    if (!entry || duoState !== idx) return;
+    if (duoCurrentModel && duoCurrentModel !== entry.root) duoScene.remove(duoCurrentModel);
+    duoCurrentModel = entry.root;
+    duoScene.add(duoCurrentModel);
+    duoStateEls[idx].querySelector(".viz").classList.add("is-3d-ready");
+    const animate = smooth && !duoReduceMotion;
+    duoCrossfade = smooth ? 0 : 1;
+    duoEntryY = animate ? duoEnterDir * -0.55 : 0;
+    duoEntrySpin = animate ? duoEnterDir * 0.5 : 0;
+    duoUserRot = 0;
+    duoUserVel = 0;
+    duoZoomTarget = 1;
+    duoRotation.y = duoThreeQuarter;
+  });
+}
+
+function duoRenderMain(dt) {
+  const k = 1 - Math.exp(-dt * 8.5);
+  duoCamDist += (duoCamDistTarget - duoCamDist) * k;
+  duoCamY += (duoCamYTarget - duoCamY) * k;
+  duoLookY += (duoLookYTarget - duoLookY) * k;
+  duoCrossfade += (1 - duoCrossfade) * k;
+  duoZoom += (duoZoomTarget - duoZoom) * k;
+  duoCamera.position.set(0, duoCamY, duoCamDist * duoZoom);
+  duoCamera.lookAt(0, duoLookY, 0);
+
+  if (!duoDragging && !duoReduceMotion) duoRotation.y += dt * 0.12;
+  if (!duoDragging) { duoUserRot += duoUserVel * dt; duoUserVel *= Math.exp(-dt * 3.5); }
+  const kt = 1 - Math.exp(-dt * 5);
+  duoTiltX += (duoTiltXTarget - duoTiltX) * kt;
+  duoTiltY += (duoTiltYTarget - duoTiltY) * kt;
+  duoEntryY *= Math.exp(-dt * 6);
+  duoEntrySpin *= Math.exp(-dt * 5);
+  if (duoCurrentModel) {
+    duoCurrentModel.rotation.y = duoRotation.y + duoUserRot + duoTiltY + duoEntrySpin;
+    duoCurrentModel.rotation.x = duoTiltX;
+    duoCurrentModel.position.y = duoEntryY;
+    duoCurrentModel.scale.setScalar(duoReduceMotion ? 1 : 0.94 + 0.06 * duoCrossfade);
+  }
+  if (duoSharedCanvas.parentElement) duoRenderer.render(duoScene, duoCamera);
+}
+
+/* ============ OVERVIEW MINIS ============ */
+function duoInitMinis() {
+  if (duoMiniRenderer) return;
+  duoMiniRenderer = new THREE.WebGLRenderer({ canvas: document.createElement("canvas"), antialias: true, alpha: true });
+  duoMiniRenderer.setPixelRatio(1);
+  duoSetupRenderer(duoMiniRenderer);
+  duoMiniScene = new THREE.Scene();
+  duoMiniScene.environment = duoCreateEnvironment(duoMiniRenderer);
+  duoAddLights(duoMiniScene, 1.0, 0, 0.4);
+  duoMiniCamera = new THREE.PerspectiveCamera(28, 11 / 12, 0.1, 100);
+  const dist = (0.9 / Math.tan(duoMiniCamera.fov * Math.PI / 360)) * 1.3;
+  duoMiniCamera.position.set(0, 0.1, dist);
+  duoMiniCamera.lookAt(0, 0, 0);
+
+  duoMiniCanvases.forEach((canvas, i) => {
+    const mini = duoMinis[i];
+    mini.ctx = canvas.getContext("2d");
+    duoLoadProduct(duoProducts[i]).then(entry => {
+      if (!entry) return;
+      const clone = entry.root.clone(true);
+      clone.position.set(0, 0, 0);
+      clone.rotation.set(0, mini.rot, 0);
+      clone.scale.setScalar(1);
+      clone.visible = false;
+      duoMiniScene.add(clone);
+      mini.model = clone;
+      mini.dirty = true;
+    });
+  });
+}
+
+function duoMeasureMinis() {
+  const ratio = duoPixelRatio();
+  duoMiniCanvases.forEach((canvas, i) => {
+    const w = Math.max(1, Math.round(canvas.clientWidth * ratio));
+    const h = Math.max(1, Math.round(canvas.clientHeight * ratio));
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    duoMinis[i].w = w;
+    duoMinis[i].h = h;
+    duoMinis[i].dirty = true;
+  });
+}
+
+function duoEnterOverview() {
+  if (!duoThreeReady) return;
+  duoInitMinis();
+  duoMeasureMinis();
+}
+
+function duoRenderMinis(dt) {
+  if (!duoMiniRenderer) return;
+  duoMinis.forEach((mini, i) => {
+    if (!mini.model || !mini.w) return;
+    if (mini.hovered && !duoReduceMotion) {
+      mini.speed += (0.4 - mini.speed) * (1 - Math.exp(-dt * 3));
+      mini.rot += mini.speed * dt;
+      mini.dirty = true;
+    } else {
+      mini.speed = 0;
+      const target = duoThreeQuarter + Math.round((mini.rot - duoThreeQuarter) / (Math.PI * 2)) * Math.PI * 2;
+      const gap = target - mini.rot;
+      if (Math.abs(gap) > 0.001) {
+        mini.rot += gap * (1 - Math.exp(-dt * 4));
+        mini.dirty = true;
+      }
+    }
+    if (!mini.dirty) return;
+    mini.dirty = false;
+    if (duoMiniW !== mini.w || duoMiniH !== mini.h) {
+      duoMiniW = mini.w;
+      duoMiniH = mini.h;
+      duoMiniRenderer.setSize(mini.w, mini.h, false);
+      duoMiniCamera.aspect = mini.w / mini.h;
+      duoMiniCamera.updateProjectionMatrix();
+    }
+    mini.model.rotation.y = mini.rot;
+    mini.model.visible = true;
+    duoMiniRenderer.render(duoMiniScene, duoMiniCamera);
+    mini.model.visible = false;
+    mini.ctx.clearRect(0, 0, mini.w, mini.h);
+    mini.ctx.drawImage(duoMiniRenderer.domElement, 0, 0);
+    const miniCanvas = duoMiniCanvases[i];
+    if (!miniCanvas.dataset.drawn) { miniCanvas.dataset.drawn = "1"; miniCanvas.style.backgroundImage = "none"; }
+  });
+}
+
+/* ============ RENDER LOOP ============ */
+function duoStartLoop() {
+  if (duoLoopRunning || !duoThreeReady || !duoIsVisible) return;
+  duoLoopRunning = true;
+  duoLastTs = 0;
+  requestAnimationFrame(duoTick);
+}
+
+function duoTick(ts) {
+  if (!duoIsVisible) { duoLoopRunning = false; return; }
+  const dt = duoLastTs ? Math.min(0.05, (ts - duoLastTs) / 1000) : 0.016;
+  duoLastTs = ts;
+  if (duoState === duoOverviewIndex) duoRenderMinis(dt);
+  else duoRenderMain(dt);
+  requestAnimationFrame(duoTick);
+}
+
+/* ============ 3D INTERACTIONS ============ */
+const duoPointers = new Map();
+let duoLastX = 0, duoLastT = 0, duoPinchStart = 0, duoZoomAtPinch = 1;
+
+duoStage.addEventListener("pointermove", (e) => {
+  if (!duoFinePointer || duoReduceMotion) return;
+  const r = duoStage.getBoundingClientRect();
+  duoTiltYTarget = (((e.clientX - r.left) / r.width) * 2 - 1) * 0.22;
+  duoTiltXTarget = (((e.clientY - r.top) / r.height) * 2 - 1) * 0.1;
+});
+duoStage.addEventListener("pointerleave", () => { duoTiltXTarget = 0; duoTiltYTarget = 0; });
+
+duoSharedCanvas.addEventListener("pointerdown", (e) => {
+  duoSharedCanvas.setPointerCapture(e.pointerId);
+  duoPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (duoPointers.size === 1) {
+    duoDragging = true;
+    duoUserVel = 0;
+    duoLastX = e.clientX;
+    duoLastT = performance.now();
+    duoSharedCanvas.classList.add("is-dragging");
+  } else if (duoPointers.size === 2) {
+    const [a, b] = [...duoPointers.values()];
+    duoPinchStart = Math.hypot(a.x - b.x, a.y - b.y);
+    duoZoomAtPinch = duoZoomTarget;
+  }
+});
+duoSharedCanvas.addEventListener("pointermove", (e) => {
+  if (!duoPointers.has(e.pointerId)) return;
+  duoPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (duoPointers.size === 2) {
+    const [a, b] = [...duoPointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (duoPinchStart > 0) duoZoomTarget = Math.min(1.6, Math.max(0.65, duoZoomAtPinch * duoPinchStart / d));
+    return;
+  }
+  if (!duoDragging) return;
+  const now = performance.now();
+  const dx = e.clientX - duoLastX;
+  duoUserRot += dx * 0.008;
+  duoUserVel = (dx * 0.008) / Math.max(1, now - duoLastT) * 1000;
+  duoLastX = e.clientX;
+  duoLastT = now;
+});
+function duoEndPointer(e) {
+  duoPointers.delete(e.pointerId);
+  if (duoPointers.size < 2) duoPinchStart = 0;
+  if (duoPointers.size === 0) { duoDragging = false; duoSharedCanvas.classList.remove("is-dragging"); }
+}
+duoSharedCanvas.addEventListener("pointerup", duoEndPointer);
+duoSharedCanvas.addEventListener("pointercancel", duoEndPointer);
+duoSharedCanvas.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  duoZoomTarget = Math.min(1.6, Math.max(0.65, duoZoomTarget * Math.exp(e.deltaY * 0.01)));
+}, { passive: false });
+duoSharedCanvas.addEventListener("dblclick", () => { duoZoomTarget = 1; duoUserRot = 0; duoUserVel = 0; });
+
+/* ============ LAYOUT ============ */
+function duoMeasureNav() {
+  duoNavHeight = duoNavbar ? duoNavbar.offsetHeight : 0;
+  duoSection.style.setProperty("--duo-nav-h", duoNavHeight + "px");
+}
+
+function duoUpdateLayout(widthChanged) {
+  duoMeasureNav();
+  duoStageHeight = duoStage.offsetHeight;
+  const isMobile = duoMobileMQ.matches;
+  duoOverviewOverflow = isMobile ? Math.max(0, duoOverviewContent.offsetHeight - duoStageHeight) : 0;
+  if (widthChanged || !duoSlotPx) {
+    duoSlotPx = duoStageHeight;
+    duoOverviewExtra = isMobile ? Math.max(0, duoOverviewOverflow - duoSlotPx * 0.4) : 0;
+    duoSection.style.height = Math.round(duoSlotPx * (duoTotalStates + 1) + duoOverviewExtra) + "px";
+  }
+  if (!isMobile) duoSetOverviewOffset(0);
+}
+
+function duoFixStickyParents() {
+  let el = duoSection.parentElement;
+  while (el && el !== document.documentElement) {
+    const cs = getComputedStyle(el);
+    if (/(hidden|auto|scroll)/.test(cs.overflowX + cs.overflowY + cs.overflow)) {
+      el.style.setProperty("overflow", "visible", "important");
+    }
+    el = el.parentElement;
+  }
+}
+
+function duoMeasureCardHeight() {
+  if (!duoMobileMQ.matches) return;
+  const track = duoPillStacks[0];
+  let max = 0;
+  track.querySelectorAll(".pill").forEach(p => {
+    const copy = p.cloneNode(true);
+    copy.setAttribute("data-role", "active");
+    copy.setAttribute("data-active", "true");
+    copy.style.cssText = "position:absolute;visibility:hidden;height:auto;bottom:auto;transition:none";
+    track.appendChild(copy);
+    max = Math.max(max, copy.offsetHeight);
+    copy.remove();
+  });
+  duoSection.style.setProperty("--card-h", max + "px");
+}
+
+function duoSlideCardTrack() {
+  const i = Math.min(duoState, duoProducts.length - 1);
+  const isMobile = duoMobileMQ.matches;
+  duoPillEls.forEach(p => {
+    if (!isMobile) { p.removeAttribute("data-role"); return; }
+    const k = parseInt(p.dataset.pillIndex);
+    p.dataset.role = k === i ? "active" : k < i ? "before" : "after";
+  });
+}
+
+let duoLastWidth = window.innerWidth;
+let duoResizeQueued = false;
+
+function duoOnResize() {
+  duoResizeQueued = false;
+  const widthChanged = window.innerWidth !== duoLastWidth;
+  if (widthChanged) {
+    duoLastWidth = window.innerWidth;
+    duoMeasureCardHeight();
+  }
+  duoUpdateLayout(widthChanged);
+  duoSizeRenderer();
+  if (duoState === duoOverviewIndex && duoMiniRenderer) duoMeasureMinis();
+  duoOnScroll();
+}
+
+function duoQueueResize() {
+  if (duoResizeQueued) return;
+  duoResizeQueued = true;
+  requestAnimationFrame(duoOnResize);
+}
+
+function duoForceRelayout() {
+  duoLastWidth = -1;
+  duoQueueResize();
+}
+
+window.addEventListener("resize", duoQueueResize);
+if (window.ResizeObserver) {
+  const duoResizeObserver = new ResizeObserver(duoQueueResize);
+  duoResizeObserver.observe(duoStage);
+  if (duoNavbar) duoResizeObserver.observe(duoNavbar);
+}
+duoMobileMQ.addEventListener("change", () => { duoSlideCardTrack(); duoForceRelayout(); });
+if (document.fonts) document.fonts.ready.then(duoForceRelayout);
+
+/* ============ SCROLL ============ */
+function duoScrollGeometry() {
+  const start = window.scrollY + duoSection.getBoundingClientRect().top - duoNavHeight;
+  return { start, slot: duoSlotPx };
+}
+
+function duoIsPinned() {
+  const rect = duoSection.getBoundingClientRect();
+  return rect.top <= duoNavHeight + 1 && rect.bottom >= duoNavHeight + duoStageHeight - 1;
+}
+
+function duoSetOverviewOffset(offset) {
+  const rounded = Math.round(offset);
+  if (rounded === duoOverviewOffset) return;
+  duoOverviewOffset = rounded;
+  duoOverviewContent.style.transform = rounded ? "translateY(" + (-rounded) + "px)" : "";
+}
+
+function duoReleaseScroll() {
+  clearTimeout(duoScrollTimer);
+  duoScrollTarget = null;
+  duoNavigationSource = "scroll";
+  if (duoGestureLocked) {
+    clearTimeout(duoGestureTimer);
+    duoGestureTimer = setTimeout(() => { duoGestureLocked = false; }, 250);
+  }
+}
+
+function duoScrollTo(target) {
+  duoScrollTarget = target;
+  duoNavigationSource = "ui";
+  clearTimeout(duoScrollTimer);
+  duoScrollTimer = setTimeout(duoReleaseScroll, 1200);
+  window.scrollTo({ top: target, behavior: "smooth" });
+}
+
+function duoOnScroll() {
+  if (duoScrollTarget !== null && Math.abs(window.scrollY - duoScrollTarget) < 2) duoReleaseScroll();
+  const geo = duoScrollGeometry();
+  if (geo.slot <= 0) return;
+  const progress = (window.scrollY - geo.start) / geo.slot;
+  const idx = Math.max(0, Math.min(duoTotalStates - 1, Math.floor(progress)));
+  if (idx !== duoState && duoNavigationSource === "scroll") {
+    duoApplyState(idx);
+  }
+  if (duoMobileMQ.matches) {
+    const offset = (progress - duoOverviewIndex - 0.3) * geo.slot;
+    duoSetOverviewOffset(Math.max(0, Math.min(duoOverviewOverflow, offset)));
+  }
+}
+
+let duoScrollQueued = false;
+window.addEventListener("scroll", () => {
+  if (duoScrollQueued) return;
+  duoScrollQueued = true;
+  requestAnimationFrame(() => { duoScrollQueued = false; duoOnScroll(); });
+}, { passive: true });
+window.addEventListener("scrollend", () => { if (duoScrollTarget !== null) duoReleaseScroll(); });
+
+/* Scroll libre (26/11) : plus de detournement de la molette ni du tactile.
+   Le scroll natif fait defiler les produits via duoOnScroll ; l'inertie du trackpad Mac
+   et le swipe iOS ne sont plus bloques. */
+
+/* ============ NAVIGATION ============ */
+function duoApplyState(next, options) {
+  const smooth = !options || options.smooth !== false;
+  const previous = duoState;
+  duoEnterDir = next >= previous ? 1 : -1;
+  duoState = next;
+  duoStateEls.forEach(el => {
+    const idx = parseInt(el.dataset.stateIndex);
+    el.dataset.active = idx === next ? "true" : "false";
+    el.inert = idx !== next;
+    if (idx !== next) el.setAttribute("aria-hidden", "true"); else el.removeAttribute("aria-hidden");
+    el.dataset.leaving = next === duoOverviewIndex && idx === previous && idx !== next ? "true" : "false";
+  });
+  duoPillEls.forEach(p => { p.dataset.active = parseInt(p.dataset.pillIndex) === next ? "true" : "false"; });
+  duoPrevBtns.forEach(b => { b.disabled = next === 0; });
+  duoNextBtns.forEach(b => { b.disabled = next === duoTotalStates - 1; });
+  duoMoveCanvas(next);
+  duoSlideCardTrack();
+  if (next === duoOverviewIndex) duoEnterOverview();
+  else duoShowProduct(next, smooth);
+}
+
+function duoGoToState(i, fromUi) {
+  const clamped = Math.max(0, Math.min(duoTotalStates - 1, i));
+  if (clamped === duoState) return;
+  duoApplyState(clamped);
+  if (fromUi) {
+    const geo = duoScrollGeometry();
+    duoScrollTo(geo.start + geo.slot * (clamped + 0.15));
+  }
+}
+
+duoInner.addEventListener("click", (e) => {
+  const arrow = e.target.closest(".arrow-btn");
+  if (!arrow) return;
+  duoGoToState(arrow.classList.contains("is-prev") ? duoState - 1 : duoState + 1, true);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!duoIsPinned()) return;
+  const dir = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : e.key === "ArrowUp" || e.key === "PageUp" ? -1 : 0;
+  const next = duoState + dir;
+  /* Hors des produits (avant le premier, apres la vue d'ensemble) : le clavier fait defiler la page normalement */
+  if (!dir || next < 0 || next >= duoTotalStates) return;
+  e.preventDefault();
+  duoGoToState(next, true);
+});
+
+/* ============ INIT ============ */
+duoMeasureCardHeight();
+duoUpdateLayout(true);
+duoFixStickyParents();
+duoApplyState(0, { smooth: false });
+duoOnScroll();
+
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver((entries) => {
+    duoIsVisible = entries[0].isIntersecting;
+    if (duoIsVisible) duoStartLoop();
+  }).observe(duoSection);
+  new IntersectionObserver((entries, observer) => {
+    if (!entries[0].isIntersecting) return;
+    observer.disconnect();
+    duoLoadThree();
+  }, { rootMargin: "100% 0px" }).observe(duoSection);
+} else {
+  duoIsVisible = true;
+  duoLoadThree();
+}
+})();
+</script>
