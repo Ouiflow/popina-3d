@@ -32,10 +32,10 @@ pas dans ce fichier. Le CSS de mise en page (`dist/materiel3d.css`) est copié d
 (il doit s'appliquer avant le script) ; les styles visuels sont des classes Webflow `materiel3d_*`.
 Si `dist/materiel3d.css` change, recoller son contenu dans cet embed (entre `<style data-materiel3d-css>` et `</style>`).
 
-Branchement : script hébergé enregistré dans Webflow (« Materiel3D »), appliqué à la page dans le `<head>` avec `defer`,
+Branchement : script hébergé enregistré dans Webflow (« Materiel3D »), appliqué à la page en pied de page (Webflow n'accepte pas `defer` sur les scripts enregistrés),
 URL jsDelivr figée sur un commit + hash d'intégrité SRI.
 
 Mettre à jour le script :
 1. modifier `dist/materiel3d.js`, commit + push ;
-2. dans Webflow, mettre à jour le script enregistré avec la nouvelle URL (nouveau hash de commit) et le nouveau hash SRI
+2. dans Webflow, enregistrer une nouvelle version du script « Materiel3D » (nouvelle URL de commit + nouveau hash SRI) puis l'appliquer à la page
    (`openssl dgst -sha384 -binary dist/materiel3d.js | openssl base64 -A`), puis republier.
