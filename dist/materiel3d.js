@@ -26,6 +26,10 @@
   const GLB_BASE = "https://cdn.jsdelivr.net/gh/Ouiflow/popina-3d@58c044aa9afef06a867b023fdaab3f039576e61c/glb/";
   const THREE_BASE = "https://cdn.jsdelivr.net/npm/three@0.147.0/";
   const THREE_QUARTER = -0.55;
+  /* Défilement : chaque produit occupe un écran de scroll. Vue d'ensemble : sur desktop, courte pause
+     avant de rendre la main ; sur mobile, la liste défile directement, sans temps mort au début ni à la fin. */
+  const OVERVIEW_HOLD_DESKTOP = 0.4;
+  const OVERVIEW_LEAD_MOBILE = 0.05;
   const MOBILE_MQ = window.matchMedia("(max-width: 991px)");
   const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -129,7 +133,7 @@
   let userRot = 0, userVel = 0, dragging = false, zoom = 1, zoomT = 1;
   let visible = false, loopRunning = false, lastTs = 0;
   let mainW = 0, mainH = 0, mainRatio = 0;
-  let navH = 0, stageH = 0, slot = 0, ovOverflow = 0, ovExtra = 0, ovOffset = 0;
+  let navH = 0, stageH = 0, slot = 0, ovOverflow = 0, ovOffset = 0;
   let navSource = "scroll", scrollTarget = null, scrollTimer = null;
   let miniRenderer = null, miniScene = null, miniCamera = null, miniW = 0, miniH = 0;
   const minis = products.map(() => ({ model: null, rot: THREE_QUARTER, speed: 0, hovered: false, dirty: true, ctx: null, w: 0, h: 0 }));
@@ -471,8 +475,8 @@
     ovOverflow = mobile ? Math.max(0, overview.offsetHeight - stageH) : 0;
     if (widthChanged || !slot) {
       slot = stageH;
-      ovExtra = mobile ? Math.max(0, ovOverflow - slot * 0.4) : 0;
-      section.style.height = Math.round(slot * (TOTAL + 1) + ovExtra) + "px";
+      const overviewScroll = mobile ? slot * OVERVIEW_LEAD_MOBILE * 2 + ovOverflow : slot * OVERVIEW_HOLD_DESKTOP;
+      section.style.height = Math.round(stageH + N * slot + overviewScroll) + "px";
     }
     if (!mobile) setOverviewOffset(0);
   }
@@ -569,7 +573,7 @@
     const progress = (window.scrollY - scrollStart()) / slot;
     const idx = Math.max(0, Math.min(TOTAL - 1, Math.floor(progress)));
     if (idx !== state && navSource === "scroll") applyState(idx);
-    if (MOBILE_MQ.matches) setOverviewOffset(Math.max(0, Math.min(ovOverflow, (progress - OVERVIEW - 0.3) * slot)));
+    if (MOBILE_MQ.matches) setOverviewOffset(Math.max(0, Math.min(ovOverflow, (progress - OVERVIEW - OVERVIEW_LEAD_MOBILE) * slot)));
   }
 
   let scrollQueued = false;
