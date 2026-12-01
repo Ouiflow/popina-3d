@@ -85,3 +85,4 @@ Mettre à jour le script :
   « Débit / paiement accepté » ; P2 Mini : « Débit / présentez votre carte » ; P2 Lite SE : ticket de commande.
   Sources `screens/*v2.html`, export : `python3 screens/shot1.py screens/d3v2.html 2400 1441 screens/d3v2.jpg`
   (depuis `screens/`, logo `../screens/popina_logo.svg`). Arrière de la D3 : `screens/back.jpg` (afficheur client).
+- v1.11.0 (01/12/2026) : écran du P2 Lite SE sombre bord à bord (le fond gris clair formait un liseré dans la façade noire).
