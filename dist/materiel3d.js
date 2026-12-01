@@ -23,7 +23,7 @@
   window.__materiel3dInit = true;
 
   /* ============ CONFIG ============ */
-  const GLB_BASE = "https://cdn.jsdelivr.net/gh/Ouiflow/popina-3d@ee41e3f50dcc4661f7215213e07d650eb0096f28/glb/";
+  const GLB_BASE = "https://cdn.jsdelivr.net/gh/Ouiflow/popina-3d@ff01924bb1b384a15d6e4049b1ff13d8d6e6b8d8/glb/";
   const THREE_BASE = "https://cdn.jsdelivr.net/npm/three@0.147.0/";
   const THREE_QUARTER = -0.55;
   /* Défilement : chaque produit occupe un écran de scroll. Vue d'ensemble : sur desktop, courte pause
