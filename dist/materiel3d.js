@@ -141,7 +141,12 @@
   const minis = products.map(() => ({ model: null, rot: THREE_QUARTER, speed: 0, hovered: false, dirty: true, ctx: null, w: 0, h: 0 }));
 
   /* ============ THREE ============ */
-  const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 1.5);
+  /* Netteté : jusqu'à ×2 sur ordinateur (écrans Retina), ×1,5 sur tactile (GPU de téléphone, batterie) */
+  const pixelRatio = () => Math.min(window.devicePixelRatio || 1, FINE_POINTER ? 2 : 1.5);
+  /* Éclairage : lumière d'ambiance réduite, lumière principale renforcée → coques plus contrastées
+     (anthracite, relief), plus proches des rendus Blender fournis par Popina */
+  const LIGHT = { key: 1.6, fill: 0.35, amb: 0.1, env: 0.45 };
+  const MINI_LIGHT = { key: 1.4, fill: 0.3, amb: 0.15 };
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -198,7 +203,7 @@
     camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
     envTex = envTexture(renderer);
     scene.environment = envTex;
-    addLights(scene, 1.2, 0.6, 0.3);
+    addLights(scene, LIGHT.key, LIGHT.fill, LIGHT.amb);
     const draco = new THREE.DRACOLoader();
     draco.setDecoderPath(THREE_BASE + "examples/js/libs/draco/gltf/");
     loader = new THREE.GLTFLoader();
@@ -239,7 +244,10 @@
               if (m.specularIntensity !== undefined) m.specularIntensity = 0;
               m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -8;
             }
-            else if (m.userData && m.userData.m3dFront) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }
+            else {
+              m.envMapIntensity = LIGHT.env;
+              if (m.userData && m.userData.m3dFront) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }
+            }
           });
         });
         if (meshes.length) {
@@ -373,7 +381,7 @@
     bufSize = new THREE.Vector2();
     miniScene = new THREE.Scene();
     miniScene.environment = envTex;
-    addLights(miniScene, 1.0, 0, 0.4);
+    addLights(miniScene, MINI_LIGHT.key, MINI_LIGHT.fill, MINI_LIGHT.amb);
     miniCamera = new THREE.PerspectiveCamera(28, 11 / 12, 0.1, 100);
     miniCamera.position.set(0, 0.1, (0.9 / Math.tan(miniCamera.fov * Math.PI / 360)) * 1.3);
     miniCamera.lookAt(0, 0, 0);

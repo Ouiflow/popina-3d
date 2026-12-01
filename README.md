@@ -72,3 +72,10 @@ Mettre à jour le script :
   - textures et shaders préparés pendant les temps morts, pas au moment où le modèle apparaît ;
   - 30 images/s sur écran tactile (batterie) ;
   - parents de la section : `overflow-x: clip` au lieu de `visible`, le débordement horizontal reste masqué.
+- v1.9.0 (01/12/2026), retours Popina :
+  - D3 et borne : retour aux interfaces réelles fournies par Popina (D3 : capture d'origine en PNG 2732×2048 ;
+    borne : capture d'origine 800×1280), toujours en écran émissif aux couleurs exactes. Les illustrations
+    `screens/front.html` et `screens/kiosk.html` ne sont plus utilisées. Réglages : `screens/materiaux/d3.json`,
+    `borne_orig.json` (sources : commit ee41e3f pour la D3, ff01924 pour la borne).
+  - Éclairage plus contrasté (ambiance réduite, lumière principale renforcée) : coques anthracite, plus proches
+    des rendus Blender. Netteté ×2 sur écran Retina d'ordinateur.
