@@ -4,7 +4,8 @@ Modèles 3D (GLB, compression Draco) du matériel Popina affichés dans la secti
 
 | Fichier | Produit |
 |---|---|
-| `glb/caisse_popina_T3_avec_ecran.glb` | Caisse T3 |
+| `glb/caisse_sunmi_D3.glb` | Caisse sur Sunmi D3 (fiche actuelle de la home) |
+| `glb/caisse_popina_T3_avec_ecran.glb` | Caisse T3 (ancienne fiche, conservée) |
 | `glb/SUNMI_P3H.glb` | Sunmi P3H (terminal de paiement) |
 | `glb/P2LITE_SE.glb` | P2 Lite SE (pad de commande) |
 | `glb/TONE_P2SE.glb` | P2 Mini (mini TPE de poche) |
@@ -39,3 +40,8 @@ Mettre à jour le script :
 1. modifier `dist/materiel3d.js`, commit + push ;
 2. dans Webflow, enregistrer une nouvelle version du script « Materiel3D » (nouvelle URL de commit + nouveau hash SRI) puis l'appliquer à la page
    (`openssl dgst -sha384 -binary dist/materiel3d.js | openssl base64 -A`), puis republier.
+
+## Historique des modèles
+
+- `caisse_sunmi_D3.glb` (01/12/2026) : export `CAISSE_D3.glb` fourni par Popina, textures opaques recompressées en JPEG
+  (texture striée 2764→2048 px). 2,8 Mo → 712 Ko, rendu identique. Réglages fiche : rotation Y 1.5708, cadrage 1.35.
