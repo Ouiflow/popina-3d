@@ -1,0 +1,5 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:2160px;font-family:Poppins,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+.logo{width:300px} .logo svg{width:100%;height:auto;display:block}
+.pay{display:inline-flex;align-items:center;gap:18px}
+.pay i{font-style:normal;font-family:'Space Grotesk';font-weight:700;font-size:44px;padding:4px 18px;border-radius:12px}
