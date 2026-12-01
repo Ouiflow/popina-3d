@@ -45,3 +45,9 @@ Mettre à jour le script :
 
 - `caisse_sunmi_D3.glb` (01/12/2026) : export `CAISSE_D3.glb` fourni par Popina, textures opaques recompressées en JPEG
   (texture striée 2764→2048 px). 2,8 Mo → 712 Ko, rendu identique. Réglages fiche : rotation Y 1.5708, cadrage 1.35.
+- `caisse_sunmi_D3.glb` (01/12/2026, v2) : écrans refaits. Avant : interface de caisse Popina (table 12, ticket, « Encaisser ») ;
+  arrière : afficheur client (total, QR code). Textures bloquées au bord (plus de liseré), écrans émissifs sans diffus,
+  reflet réduit (`KHR_materials_specular` 0,25). 597 Ko. Sources dans `screens/` : `shoot.py` génère les JPEG depuis
+  `front.html` / `back.html`, puis
+  `python3 screens/patch_screens.py src.glb glb/caisse_sunmi_D3.glb '{"ecran_milieu":"screens/front.jpg","ecran_milieu.003":"screens/back.jpg"}' 1.0 0.5 0.0 0.25`
+  (à appliquer sur l'export d'origine optimisé, pas sur ce fichier).

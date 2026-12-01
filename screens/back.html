@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1280px;height:892px;background:#0036ED;color:#fff;font-family:Poppins,sans-serif;padding:70px 80px;display:grid;grid-template-columns:1fr 340px;grid-template-rows:auto 1fr auto;column-gap:60px;overflow:hidden}
+.logo{width:260px;color:#fff;grid-column:1/3}
+.left{align-self:center}
+.left p{font-size:40px;font-weight:500;opacity:.85}
+.left strong{display:block;font-family:'Space Grotesk';font-size:150px;line-height:1;margin-top:10px;letter-spacing:-2px}
+.qr{align-self:center;background:#fff;border-radius:28px;padding:26px}
+.qr div{width:288px;height:288px}
+.foot{grid-column:1/3;font-size:34px;font-weight:600;background:rgba(255,255,255,.14);border-radius:999px;padding:20px 36px;text-align:center}
+</style></head><body>
+<div class="logo" id="logo"></div>
+<div class="left"><p>Table 12 · Total à payer</p><strong>83,00 €</strong></div>
+<div class="qr"><div id="qr"></div></div>
+<div class="foot">Scannez pour payer ou recevoir votre ticket</div>
+<script>new QRCode(document.getElementById('qr'),{text:'https://popina.com',width:288,height:288,colorDark:'#1C1C1C',colorLight:'#ffffff'});</script>
+</body></html>

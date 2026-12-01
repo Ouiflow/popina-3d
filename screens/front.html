@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:2048px;height:1230px;background:#F2F2E5;font-family:Poppins,sans-serif;color:#1C1C1C;display:grid;grid-template-columns:150px 1fr 640px;overflow:hidden}
+.side{background:#1C1C1C;display:flex;flex-direction:column;align-items:center;padding:44px 0;gap:38px}
+.side .logo{width:96px;color:#fff}
+.side i{display:block;width:64px;height:64px;border-radius:18px;background:#333}
+.side i.on{background:#0036ED}
+.main{padding:48px 44px;display:flex;flex-direction:column;gap:36px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top h1{font-family:'Space Grotesk';font-size:64px;font-weight:700}
+.pill{font-size:34px;font-weight:600;background:#fff;border-radius:999px;padding:14px 32px}
+.cats{display:flex;gap:18px}
+.cats span{font-size:34px;font-weight:600;padding:16px 34px;border-radius:999px;background:#fff}
+.cats span.on{background:#1C1C1C;color:#fff}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:26px}
+.t{border-radius:28px;padding:30px;display:flex;flex-direction:column;justify-content:space-between;color:#1C1C1C}
+.t b{font-size:44px;font-weight:700;line-height:1.1}
+.t em{font-style:normal;font-family:'Space Grotesk';font-size:40px;font-weight:700}
+.t.sel{outline:8px solid #0036ED;outline-offset:-8px}
+.tk{background:#fff;padding:48px 44px;display:flex;flex-direction:column}
+.tk h2{font-family:'Space Grotesk';font-size:56px;font-weight:700}
+.tk small{font-size:30px;color:#6b6b63;font-weight:500}
+.lines{margin-top:36px;display:flex;flex-direction:column;gap:30px;flex:1}
+.l{display:grid;grid-template-columns:76px 1fr auto;align-items:center;font-size:38px;font-weight:600}
+.l .q{background:#F2F2E5;border-radius:14px;text-align:center;padding:4px 0;font-size:32px}
+.l .p{font-family:'Space Grotesk';font-weight:700}
+.tot{border-top:4px dashed #d9d9cc;padding-top:28px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:30px}
+.tot span{font-size:40px;font-weight:600}
+.tot strong{font-family:'Space Grotesk';font-size:76px}
+.btn{background:#0036ED;color:#fff;border-radius:28px;text-align:center;padding:38px 0;font-size:50px;font-weight:700}
+</style></head><body>
+<div class="side"><div class="logo" id="logo"></div><i class="on"></i><i></i><i></i><i></i><i></i></div>
+<div class="main">
+ <div class="top"><h1>Salle · Table 12</h1><span class="pill">4 couverts</span></div>
+ <div class="cats"><span>Entrées</span><span class="on">Plats</span><span>Desserts</span><span>Boissons</span></div>
+ <div class="grid">
+  <div class="t sel" style="background:#FFD66B"><b>Burger<br>maison</b><em>15,50 €</em></div>
+  <div class="t" style="background:#B9E4C9"><b>Risotto<br>verde</b><em>16,50 €</em></div>
+  <div class="t" style="background:#FFB8A8"><b>Pavé de<br>saumon</b><em>19,00 €</em></div>
+  <div class="t" style="background:#C9D3FF"><b>Entrecôte</b><em>24,00 €</em></div>
+  <div class="t" style="background:#FFE3B3"><b>Fish &amp;<br>chips</b><em>14,00 €</em></div>
+  <div class="t" style="background:#E2D4F5"><b>Plat du<br>jour</b><em>13,50 €</em></div>
+ </div>
+</div>
+<div class="tk">
+ <h2>Table 12</h2><small>Commande n°0482 · Léa</small>
+ <div class="lines">
+  <div class="l"><span class="q">2</span><span>Burger maison</span><span class="p">31,00 €</span></div>
+  <div class="l"><span class="q">1</span><span>Risotto verde</span><span class="p">16,50 €</span></div>
+  <div class="l"><span class="q">4</span><span>Verre de vin</span><span class="p">22,00 €</span></div>
+  <div class="l"><span class="q">2</span><span>Café gourmand</span><span class="p">13,50 €</span></div>
+ </div>
+ <div class="tot"><span>Total</span><strong>83,00 €</strong></div>
+ <div class="btn">Encaisser</div>
+</div>
+</body></html>
