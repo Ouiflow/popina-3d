@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1200px;height:1920px;background:#EFE3E1;font-family:Jost,sans-serif;color:#3B2A22;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;justify-content:flex-end;padding:44px 44px 0}
+.btn{background:#553A2E;color:#fff;font-size:30px;font-weight:600;letter-spacing:1px;padding:22px 34px;border-radius:8px}
+.hero{height:420px;display:flex;align-items:center;justify-content:center;margin-top:-30px}
+h1{text-align:center;font-size:60px;font-weight:700;letter-spacing:1px;margin-top:10px}
+.desc{text-align:center;font-size:30px;font-weight:500;margin:18px 120px 0;line-height:1.35}
+.tags{display:flex;justify-content:center;gap:22px;margin-top:40px;font-size:30px;font-weight:600}
+.tags span{display:flex;align-items:center;gap:10px}
+.tags .k{background:#553A2E;color:#fff;border-radius:8px;padding:8px 18px}
+.dot{width:16px;height:16px;border-radius:50%;background:#553A2E}
+.perso{align-self:center;margin-top:46px}
+.steps{display:flex;justify-content:space-between;margin:70px 130px 0;position:relative}
+.steps:before{content:"";position:absolute;left:40px;right:40px;top:26px;height:8px;background:#DCC8C4}
+.steps:after{content:"";position:absolute;left:40px;width:42%;top:26px;height:8px;background:#3B2A22}
+.s{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;font-size:30px;font-weight:500;color:#9C8A85}
+.s i{font-style:normal;width:60px;height:60px;border-radius:50%;background:#DCC8C4;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700}
+.s.on{color:#3B2A22;font-weight:700}.s.on i{background:#3B2A22}
+.opts{margin:70px 70px 0;display:flex;flex-direction:column;gap:22px}
+.o{background:#fff;border-radius:22px;padding:28px 34px;display:flex;align-items:center;gap:30px;font-size:40px;font-weight:600}
+.o em{font-style:normal;font-weight:500;margin-left:10px}
+.o.sel{background:#E3D2CE;outline:3px solid #3B2A22}
+.o .ck{margin-left:auto;width:58px;height:58px;border-radius:50%;background:#3B2A22;display:flex;align-items:center;justify-content:center}
+.bar{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;height:190px;font-size:64px;font-weight:700;letter-spacing:1px}
+.bar div{display:flex;align-items:center;justify-content:center}
+.bar .b{border-top:3px solid #3B2A22;color:#553A2E}.bar .n{background:#553A2E;color:#fff}
+</style></head><body>
+<div class="top"><span class="btn">ANNULER</span></div>
+<div class="hero"><svg width="560" viewBox="0 0 280 200">
+ <!-- frites -->
+ <g fill="#F2B544" stroke="#D99A2B" stroke-width="1.5"><rect x="190" y="40" width="11" height="80" rx="3" transform="rotate(-8 195 80)"/><rect x="205" y="32" width="11" height="88" rx="3"/><rect x="220" y="38" width="11" height="82" rx="3" transform="rotate(8 225 80)"/><rect x="232" y="50" width="11" height="70" rx="3" transform="rotate(14 237 85)"/></g>
+ <path d="M182 95h68l-8 85h-52z" fill="#fff" stroke="#E5D8D4" stroke-width="2"/>
+ <!-- verre -->
+ <path d="M30 60h56l-6 120H36z" fill="#3A2420"/><path d="M33 72h50" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><rect x="62" y="30" width="5" height="40" rx="2" fill="#ddd" transform="rotate(10 64 50)"/>
+ <!-- burger -->
+ <path d="M70 118q70-70 140 0z" fill="#E3A04C"/><g fill="#FFF2D6"><ellipse cx="110" cy="98" rx="3" ry="2"/><ellipse cx="135" cy="88" rx="3" ry="2"/><ellipse cx="160" cy="96" rx="3" ry="2"/><ellipse cx="125" cy="104" rx="3" ry="2"/></g>
+ <path d="M64 122q10-8 20 0t20 0t20 0t20 0t20 0t20 0t20 0v6H64z" fill="#6DBB52"/>
+ <rect x="66" y="128" width="148" height="10" rx="3" fill="#E8453C"/>
+ <path d="M66 136h148l-6 10H74z" fill="#F6C343"/>
+ <rect x="62" y="144" width="156" height="20" rx="10" fill="#6B3A22"/>
+ <path d="M68 166h144q-4 20-72 20t-72-20z" fill="#E3A04C"/>
+</svg></div>
+<h1>BURGER CHEESE BACON • 17,00€</h1>
+<div class="desc">Bœuf français, cheddar affiné, bacon fumé, oignons confits et sauce maison</div>
+<div class="tags"><span class="k">1360 kcal</span><span><i class="dot"></i>Gluten</span><span><i class="dot"></i>Lait</span><span><i class="dot"></i>Bœuf</span></div>
+<span class="btn perso">PERSONNALISER LE PRODUIT</span>
+<div class="steps"><div class="s on"><i>1</i>Accompagnement</div><div class="s"><i>2</i>Sauces</div><div class="s"><i>3</i>Boissons</div></div>
+<div class="opts">
+ <div class="o"><svg width="70" viewBox="0 0 40 40"><g fill="#F2B544"><rect x="12" y="4" width="4" height="20" rx="1"/><rect x="18" y="2" width="4" height="22" rx="1"/><rect x="24" y="5" width="4" height="19" rx="1"/></g><path d="M8 18h24l-3 18H11z" fill="#E8453C"/></svg>FRITES</div>
+ <div class="o"><svg width="70" viewBox="0 0 40 40"><g fill="#F2B544"><rect x="12" y="4" width="4" height="20" rx="1"/><rect x="18" y="2" width="4" height="22" rx="1"/><rect x="24" y="5" width="4" height="19" rx="1"/></g><path d="M8 18h24l-3 18H11z" fill="#E8453C"/></svg>FRITES + BACON<em>+ 0,50€</em></div>
+ <div class="o sel"><svg width="70" viewBox="0 0 40 40"><g fill="#F2B544"><rect x="12" y="4" width="4" height="20" rx="1"/><rect x="18" y="2" width="4" height="22" rx="1"/><rect x="24" y="5" width="4" height="19" rx="1"/></g><path d="M8 18h24l-3 18H11z" fill="#E8453C"/></svg>FRITES + CHEDDAR<em>+ 1,00€</em><span class="ck"><svg width="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></div>
+</div>
+<div class="bar"><div class="b">RETOUR</div><div class="n">SUIVANT</div></div>
+</body></html>

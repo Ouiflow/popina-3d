@@ -79,3 +79,9 @@ Mettre à jour le script :
     `borne_orig.json` (sources : commit ee41e3f pour la D3, ff01924 pour la borne).
   - Éclairage plus contrasté (ambiance réduite, lumière principale renforcée) : coques anthracite, plus proches
     des rendus Blender. Netteté ×2 sur écran Retina d'ordinateur.
+- v1.10.0 (01/12/2026) : écrans recréés en vectoriel dans le style des interfaces Popina, simplifiés et nets.
+  D3 : interface de caisse (rail, catégories teintées, tuiles pêche, ticket sombre), au format 5:3 de la dalle
+  (l'original 4:3 était étiré) ; borne : fiche produit (illustration sans marque) ; P3H : écran popina pay
+  « Débit / paiement accepté » ; P2 Mini : « Débit / présentez votre carte » ; P2 Lite SE : ticket de commande.
+  Sources `screens/*v2.html`, export : `python3 screens/shot1.py screens/d3v2.html 2400 1441 screens/d3v2.jpg`
+  (depuis `screens/`, logo `../screens/popina_logo.svg`). Arrière de la D3 : `screens/back.jpg` (afficheur client).
