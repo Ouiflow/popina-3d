@@ -218,7 +218,17 @@
         model.rotation.set(p.rotX, p.rotY, 0);
         model.updateMatrixWorld(true);
         const meshes = [];
-        model.traverse(n => { if (n.isMesh) meshes.push({ n, box: new THREE.Box3().setFromObject(n) }); });
+        model.traverse(n => {
+          if (!n.isMesh) return;
+          meshes.push({ n, box: new THREE.Box3().setFromObject(n) });
+          // Surfaces quasi coplanaires (évite les vagues noires) : l'écran (image émissive) passe devant tout,
+          // puis les vitres marquées extras.m3dFront dans le GLB passent devant la coque.
+          (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => {
+            if (!m) return;
+            if (m.emissiveMap) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -8; }
+            else if (m.userData && m.userData.m3dFront) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }
+          });
+        });
         if (meshes.length) {
           const diag = b => b.getSize(new THREE.Vector3()).length();
           const main = meshes.reduce((a, m) => diag(m.box) > diag(a.box) ? m : a, meshes[0]);

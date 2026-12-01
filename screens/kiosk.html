@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1200px;height:1920px;background:#F2F2E5;font-family:Poppins,sans-serif;color:#1C1C1C;display:flex;flex-direction:column;overflow:hidden}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:64px 64px 0}
+.logo{width:230px;color:#0036ED}
+.pill{font-size:34px;font-weight:600;background:#fff;border-radius:999px;padding:16px 34px}
+h1{font-family:'Space Grotesk';font-size:84px;line-height:1.02;padding:48px 64px 0;letter-spacing:-1px}
+.cats{display:flex;gap:18px;padding:44px 64px 0}
+.cats span{font-size:36px;font-weight:600;padding:18px 38px;border-radius:999px;background:#fff}
+.cats span.on{background:#1C1C1C;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:44px 64px 0;flex:1;min-height:0}
+.c{background:#fff;border-radius:40px;padding:34px;display:flex;flex-direction:column;align-items:flex-start;position:relative}
+.c.sel{outline:8px solid #0036ED;outline-offset:-8px}
+.c .ill{width:100%;height:290px;border-radius:28px;display:flex;align-items:center;justify-content:center}
+.c .ill svg{height:220px}
+.c b{font-size:46px;font-weight:700;margin-top:26px;line-height:1.1}
+.c em{font-style:normal;font-family:'Space Grotesk';font-size:46px;font-weight:700;margin-top:10px;color:#0036ED}
+.c .add{position:absolute;right:34px;bottom:34px;width:84px;height:84px;border-radius:50%;background:#0036ED;color:#fff;font-size:64px;line-height:80px;text-align:center;font-weight:600}
+.bar{margin:36px 64px 64px;background:#1C1C1C;color:#fff;border-radius:44px;padding:34px 34px 34px 50px;display:flex;align-items:center;justify-content:space-between}
+.bar .t{font-size:34px;font-weight:500;opacity:.8}
+.bar strong{display:block;font-family:'Space Grotesk';font-size:64px;opacity:1}
+.bar .pay{background:#0036ED;border-radius:30px;padding:36px 70px;font-size:52px;font-weight:700}
+</style></head><body>
+<div class="hd"><div class="logo" id="logo"></div><span class="pill">Sur place</span></div>
+<h1>Qu'est-ce qui vous<br>ferait plaisir ?</h1>
+<div class="cats"><span class="on">Burgers</span><span>Salades</span><span>Boissons</span><span>Desserts</span></div>
+<div class="grid">
+ <div class="c sel"><div class="ill" style="background:#FFE7A8"><svg viewBox="0 0 120 100"><path d="M12 46 Q60 -6 108 46 Z" fill="#E9A23B"/><circle cx="42" cy="26" r="2.6" fill="#fff6dc"/><circle cx="62" cy="18" r="2.6" fill="#fff6dc"/><circle cx="80" cy="28" r="2.6" fill="#fff6dc"/><path d="M8 50 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 v6 H8z" fill="#5DBB63"/><rect x="10" y="56" width="100" height="9" rx="3" fill="#F6C343"/><rect x="8" y="64" width="104" height="14" rx="7" fill="#6B3A1F"/><path d="M12 80 H108 Q106 96 60 96 Q14 96 12 80Z" fill="#E9A23B"/></svg></div><b>Classic burger</b><em>12,50 €</em><span class="add">+</span></div>
+ <div class="c"><div class="ill" style="background:#FFD9CF"><svg viewBox="0 0 120 100"><g fill="#F6C343"><rect x="34" y="8" width="9" height="50" rx="3" transform="rotate(-10 38 30)"/><rect x="48" y="4" width="9" height="52" rx="3"/><rect x="62" y="6" width="9" height="50" rx="3" transform="rotate(6 66 30)"/><rect x="76" y="10" width="9" height="46" rx="3" transform="rotate(14 80 30)"/><rect x="42" y="12" width="9" height="46" rx="3" transform="rotate(4 46 30)"/></g><path d="M28 40 H92 L84 96 H36 Z" fill="#E8432E"/><path d="M28 40 Q60 58 92 40" fill="#C9311F"/></svg></div><b>Frites maison</b><em>4,50 €</em><span class="add">+</span></div>
+ <div class="c"><div class="ill" style="background:#D6EFD9"><svg viewBox="0 0 120 100"><circle cx="40" cy="44" r="18" fill="#5DBB63"/><circle cx="62" cy="36" r="20" fill="#4AA552"/><circle cx="82" cy="46" r="17" fill="#79CC7E"/><circle cx="52" cy="50" r="8" fill="#E8432E"/><circle cx="74" cy="52" r="7" fill="#E8432E"/><path d="M14 54 H106 Q100 94 60 94 Q20 94 14 54Z" fill="#fff" stroke="#1C1C1C" stroke-width="3"/></svg></div><b>Salade verte</b><em>10,90 €</em><span class="add">+</span></div>
+ <div class="c"><div class="ill" style="background:#D6DEFF"><svg viewBox="0 0 120 100"><rect x="62" y="2" width="6" height="34" rx="3" fill="#1C1C1C" transform="rotate(14 65 18)"/><path d="M36 24 H84 L78 96 H42 Z" fill="#0036ED"/><rect x="32" y="20" width="56" height="10" rx="4" fill="#1C1C1C"/><rect x="42" y="50" width="36" height="20" rx="4" fill="#F2F2E5"/></svg></div><b>Citronnade</b><em>3,50 €</em><span class="add">+</span></div>
+</div>
+<div class="bar"><div><span class="t">Ma commande · 3 articles</span><strong>20,50 €</strong></div><div class="pay">Payer</div></div>
+</body></html>

@@ -51,3 +51,11 @@ Mettre à jour le script :
   `front.html` / `back.html`, puis
   `python3 screens/patch_screens.py src.glb glb/caisse_sunmi_D3.glb '{"ecran_milieu":"screens/front.jpg","ecran_milieu.003":"screens/back.jpg"}' 1.0 0.5 0.0 0.25`
   (à appliquer sur l'export d'origine optimisé, pas sur ce fichier).
+
+- Matériaux revus (01/12/2026, v1.5.0) sur `SUNMI_P3H`, `P2LITE_SE`, `TONE_P2SE` et `borne_sunmi_v2` :
+  écrans émissifs sans diffus (texture bloquée au bord), vitres et cadres noirs sortis du mode miroir
+  (métallique à 0, rugosité relevée), protège-écrans en noir mat marqués `extras.m3dFront`.
+  Le script dessine les écrans puis ces vitres devant la coque (`polygonOffset`) : supprime les vagues noires
+  du P2 Lite SE, dues à des surfaces qui se croisent. Borne : nouvel écran Popina (`screens/kiosk.html`, 1200×1920,
+  sans marque tierce) à la place de la capture 800×1280. Réglages par modèle dans `screens/materiaux/*.json` :
+  `python3 screens/patch_materials.py glb_source.glb glb/xxx.glb screens/materiaux/xxx.json` (sur l'export d'origine).

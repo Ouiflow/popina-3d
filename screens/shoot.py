@@ -2,7 +2,7 @@ import sys
 from playwright.sync_api import sync_playwright
 from PIL import Image
 svg=open('screens/popina_logo.svg').read()
-jobs=[('screens/front.html',2048,1230,'screens/front.jpg'),('screens/back.html',1280,892,'screens/back.jpg')]
+jobs=[('screens/front.html',2048,1230,'screens/front.jpg'),('screens/back.html',1280,892,'screens/back.jpg'),('screens/kiosk.html',1200,1920,'screens/kiosk.jpg')]
 with sync_playwright() as pw:
     b=pw.chromium.launch(); 
     for src,w,h,out in jobs:
