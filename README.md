@@ -87,3 +87,4 @@ Mettre à jour le script :
   (depuis `screens/`, logo `../screens/popina_logo.svg`). Arrière de la D3 : `screens/back.jpg` (afficheur client).
 - v1.11.0 (01/12/2026) : écran du P2 Lite SE sombre bord à bord (le fond gris clair formait un liseré dans la façade noire).
 - v1.12.0 (01/12/2026) : écrans des 3 terminaux sur fond noir pur (#000), comme la façade : plus de rectangle gris autour du contenu.
+- v1.13.0 (01/12/2026) : vignettes de la vue d'ensemble nettes (rendu suréchantillonné ×2 puis réduit, filtrage anisotrope ×8 sur les textures d'écran, appareils cadrés un peu plus grand).

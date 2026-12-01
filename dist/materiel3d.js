@@ -147,6 +147,8 @@
      (anthracite, relief), plus proches des rendus Blender fournis par Popina */
   const LIGHT = { key: 1.6, fill: 0.35, amb: 0.1, env: 0.45 };
   const MINI_LIGHT = { key: 1.4, fill: 0.3, amb: 0.15 };
+  /* Vignettes : rendues 2× plus grandes puis réduites (texte des écrans net, rendu seulement quand elles bougent) */
+  const MINI_SS = 2;
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -243,6 +245,9 @@
               m.envMapIntensity = 0; m.roughness = 1;
               if (m.specularIntensity !== undefined) m.specularIntensity = 0;
               m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -8;
+              // Texte net même quand l'écran est vu en biais ou en petit (vignettes)
+              const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+              [m.emissiveMap, m.map].forEach(t => { if (t && t.anisotropy !== aniso) { t.anisotropy = aniso; t.needsUpdate = true; } });
             }
             else {
               m.envMapIntensity = LIGHT.env;
@@ -383,11 +388,12 @@
     miniScene.environment = envTex;
     addLights(miniScene, MINI_LIGHT.key, MINI_LIGHT.fill, MINI_LIGHT.amb);
     miniCamera = new THREE.PerspectiveCamera(28, 11 / 12, 0.1, 100);
-    miniCamera.position.set(0, 0.1, (0.9 / Math.tan(miniCamera.fov * Math.PI / 360)) * 1.3);
+    miniCamera.position.set(0, 0.1, (0.9 / Math.tan(miniCamera.fov * Math.PI / 360)) * 1.15);
     miniCamera.lookAt(0, 0, 0);
     miniCanvases.forEach((c, i) => {
       const m = minis[i];
       m.ctx = c.getContext("2d");
+      m.ctx.imageSmoothingEnabled = true; m.ctx.imageSmoothingQuality = "high";
       loadProduct(products[i]).then(entry => {
         if (!entry) return;
         const clone = entry.root.clone(true);
@@ -436,9 +442,10 @@
       if (!m.dirty) return;
       if (!started) { started = true; beginMiniPass(); }
       m.dirty = false;
-      const pr = renderer.getPixelRatio();
-      renderer.setViewport(0, 0, m.w / pr, m.h / pr);
-      renderer.setScissor(0, 0, m.w / pr, m.h / pr);
+      // Suréchantillonnage : rendu MINI_SS fois plus grand puis réduit dans la carte → texte des écrans net
+      const pr = renderer.getPixelRatio(), rw = m.w * MINI_SS, rh = m.h * MINI_SS;
+      renderer.setViewport(0, 0, rw / pr, rh / pr);
+      renderer.setScissor(0, 0, rw / pr, rh / pr);
       miniCamera.aspect = m.w / m.h;
       miniCamera.updateProjectionMatrix();
       m.model.rotation.y = m.rot;
@@ -447,7 +454,7 @@
       m.model.visible = false;
       m.ctx.clearRect(0, 0, m.w, m.h);
       // WebGL dessine depuis le bas : la vignette est dans le coin inférieur gauche du canevas
-      m.ctx.drawImage(renderer.domElement, 0, bufSize.y - m.h, m.w, m.h, 0, 0, m.w, m.h);
+      m.ctx.drawImage(renderer.domElement, 0, bufSize.y - rh, rw, rh, 0, 0, m.w, m.h);
       const c = miniCanvases[i];
       if (!c.dataset.drawn) { c.dataset.drawn = "1"; c.style.backgroundImage = "none"; }
     });
@@ -456,7 +463,7 @@
 
   /* Le canevas principal doit être au moins aussi grand que la plus grande vignette */
   function beginMiniPass() {
-    const needW = Math.max(...minis.map(m => m.w)), needH = Math.max(...minis.map(m => m.h));
+    const needW = Math.max(...minis.map(m => m.w)) * MINI_SS, needH = Math.max(...minis.map(m => m.h)) * MINI_SS;
     renderer.getDrawingBufferSize(bufSize);
     if (bufSize.x < needW || bufSize.y < needH) {
       const pr = renderer.getPixelRatio();
