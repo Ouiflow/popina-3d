@@ -62,3 +62,5 @@ Mettre à jour le script :
 - Écrans des terminaux (01/12/2026, v1.6.0) : chaque appareil montre son usage au lieu du même écran « Débit ».
   P3H : demande de paiement (fond bleu Popina, sans contact) ; P2 Lite SE : prise de commande (Table 7, « Envoyer en cuisine ») ;
   P2 Mini : paiement accepté. Sources `screens/p3h.html`, `p2l.html`, `tone.html` (1080×2160), appliquées par `screens/materiaux/*.json`.
+- v1.7.0 (01/12/2026) : écrans hors tone mapping, 100 % émissifs et sans reflet. Les couleurs de l'image
+  s'affichent à l'identique (bleu #0036ED mesuré #0036EE au rendu, écart dû au JPEG).

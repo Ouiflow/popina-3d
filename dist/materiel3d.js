@@ -225,7 +225,15 @@
           // puis les vitres marquées extras.m3dFront dans le GLB passent devant la coque.
           (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => {
             if (!m) return;
-            if (m.emissiveMap) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -8; }
+            if (m.emissiveMap) {
+              // Écran : couleurs exactes de l'image (bleu #0036ED…) → hors tone mapping, 100 % émissif, sans lumière ni reflet ajoutés
+              m.toneMapped = false;
+              if (m.color) m.color.setRGB(0, 0, 0);
+              m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 1;
+              m.envMapIntensity = 0; m.roughness = 1;
+              if (m.specularIntensity !== undefined) m.specularIntensity = 0;
+              m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -8;
+            }
             else if (m.userData && m.userData.m3dFront) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }
           });
         });
