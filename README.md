@@ -64,3 +64,11 @@ Mettre à jour le script :
   P2 Mini : paiement accepté. Sources `screens/p3h.html`, `p2l.html`, `tone.html` (1080×2160), appliquées par `screens/materiaux/*.json`.
 - v1.7.0 (01/12/2026) : écrans hors tone mapping, 100 % émissifs et sans reflet. Les couleurs de l'image
   s'affichent à l'identique (bleu #0036ED mesuré #0036EE au rendu, écart dû au JPEG).
+- v1.8.0 (01/12/2026), performances :
+  - modèles chargés à la demande (fiche affichée + voisines pendant les temps morts, les 5 seulement à l'approche
+    de la vue d'ensemble) : 1,16 Mo au lieu de 2,45 Mo à la première fiche ;
+  - un seul contexte WebGL : les vignettes sont rendues par le moteur principal (avant : un second moteur qui
+    rechargeait modèles, textures et shaders sur le GPU) ;
+  - textures et shaders préparés pendant les temps morts, pas au moment où le modèle apparaît ;
+  - 30 images/s sur écran tactile (batterie) ;
+  - parents de la section : `overflow-x: clip` au lieu de `visible`, le débordement horizontal reste masqué.

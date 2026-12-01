@@ -33,6 +33,8 @@
   const MOBILE_MQ = window.matchMedia("(max-width: 991px)");
   const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  /* Écrans tactiles (téléphones, tablettes) : 30 images/s suffisent pour la rotation lente, la batterie dure plus */
+  const MIN_FRAME_MS = FINE_POINTER ? 0 : 1000 / 30 - 2;
 
   /* Le CSS de mise en page (épinglage, fiche active, mobile) est dans le component
      Webflow (embed de style) : il s'applique dès le rendu, sans attendre ce script.
@@ -135,7 +137,7 @@
   let mainW = 0, mainH = 0, mainRatio = 0;
   let navH = 0, stageH = 0, slot = 0, ovOverflow = 0, ovOffset = 0;
   let navSource = "scroll", scrollTarget = null, scrollTimer = null;
-  let miniRenderer = null, miniScene = null, miniCamera = null, miniW = 0, miniH = 0;
+  let envTex = null, miniScene = null, miniCamera = null, minisReady = false, bufSize = null;
   const minis = products.map(() => ({ model: null, rot: THREE_QUARTER, speed: 0, hovered: false, dirty: true, ctx: null, w: 0, h: 0 }));
 
   /* ============ THREE ============ */
@@ -174,9 +176,11 @@
     return t;
   }
 
+  /* Même structure de lumières pour la vue principale et les vignettes (seules les intensités changent) :
+     les shaders compilés une fois servent aux deux scènes. */
   function addLights(s, key, fill, amb) {
     const k = new THREE.DirectionalLight(0xffffff, key); k.position.set(2, 3, 2); s.add(k);
-    if (fill > 0) { const f = new THREE.DirectionalLight(0xffffff, fill); f.position.set(-2, 1, -2); s.add(f); }
+    const f = new THREE.DirectionalLight(0xffffff, fill); f.position.set(-2, 1, -2); s.add(f);
     s.add(new THREE.AmbientLight(0xffffff, amb));
   }
 
@@ -192,7 +196,8 @@
     setupRenderer(renderer);
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-    scene.environment = envTexture(renderer);
+    envTex = envTexture(renderer);
+    scene.environment = envTex;
     addLights(scene, 1.2, 0.6, 0.3);
     const draco = new THREE.DRACOLoader();
     draco.setDecoderPath(THREE_BASE + "examples/js/libs/draco/gltf/");
@@ -203,7 +208,7 @@
     showProduct(Math.min(state, N - 1), false);
     camDist = camDistT; camY = camYT; lookY = lookYT;
     if (state === OVERVIEW) enterOverview();
-    preloadRest();
+    prefetchAround(state);
     startLoop();
   }
 
@@ -250,6 +255,7 @@
         root.add(model);
         const entry = { root, p };
         loaded.set(p.id, entry);
+        warmUp(root);
         resolve(entry);
       }, undefined, err => { console.warn("materiel3d : modèle non chargé", p.glb, err); resolve(null); });
     });
@@ -257,11 +263,35 @@
     return promise;
   }
 
-  function preloadRest() {
-    const next = products.find(p => !loading.has(p.id));
-    if (!next) return;
-    const idle = window.requestIdleCallback || (cb => setTimeout(cb, 200));
-    idle(() => loadProduct(next).then(preloadRest));
+  const idle = window.requestIdleCallback ? (cb => window.requestIdleCallback(cb, { timeout: 1500 })) : (cb => setTimeout(cb, 200));
+
+  /* Envoie textures et shaders au GPU pendant un temps mort, pas au moment où le modèle apparaît (évite l'à-coup) */
+  function warmUp(root) {
+    idle(() => {
+      if (!renderer) return;
+      root.traverse(n => {
+        if (!n.isMesh) return;
+        (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => {
+          if (!m) return;
+          ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap", "aoMap"].forEach(k => { if (m[k]) renderer.initTexture(m[k]); });
+        });
+      });
+      const inScene = root.parent === scene;
+      if (!inScene) scene.add(root);
+      renderer.compile(scene, camera);
+      if (!inScene) scene.remove(root);
+    });
+  }
+
+  /* Chargement à la demande : le produit affiché + le suivant (et le précédent) pendant les temps morts.
+     Les 5 modèles ne sont tous chargés qu'à l'approche de la vue d'ensemble. */
+  function prefetchAround(idx) {
+    if (!threeReady) return;
+    const wanted = idx >= N - 1 ? products.map(p => p.i) : [idx + 1, idx - 1];
+    wanted.forEach(k => {
+      const p = products[k];
+      if (p && !loading.has(p.id)) idle(() => loadProduct(p));
+    });
   }
 
   /* ============ VUE PRINCIPALE ============ */
@@ -333,14 +363,16 @@
     renderer.render(scene, camera);
   }
 
-  /* ============ VIGNETTES ============ */
+  /* ============ VIGNETTES ============
+     Rendues avec le même moteur WebGL que la vue principale (un seul contexte : modèles, textures et shaders
+     ne sont envoyés qu'une fois au GPU), dans un coin du canevas principal (masqué en vue d'ensemble),
+     puis copiées dans le canevas 2D de chaque carte. */
   function initMinis() {
-    if (miniRenderer) return;
-    miniRenderer = new THREE.WebGLRenderer({ canvas: document.createElement("canvas"), antialias: true, alpha: true });
-    miniRenderer.setPixelRatio(1);
-    setupRenderer(miniRenderer);
+    if (minisReady) return;
+    minisReady = true;
+    bufSize = new THREE.Vector2();
     miniScene = new THREE.Scene();
-    miniScene.environment = envTexture(miniRenderer);
+    miniScene.environment = envTex;
     addLights(miniScene, 1.0, 0, 0.4);
     miniCamera = new THREE.PerspectiveCamera(28, 11 / 12, 0.1, 100);
     miniCamera.position.set(0, 0.1, (0.9 / Math.tan(miniCamera.fov * Math.PI / 360)) * 1.3);
@@ -379,7 +411,8 @@
   }
 
   function renderMinis(dt) {
-    if (!miniRenderer) return;
+    if (!minisReady) return;
+    let started = false;
     minis.forEach((m, i) => {
       if (!m.model || !m.w) return;
       if (m.hovered && !REDUCE_MOTION) {
@@ -393,22 +426,44 @@
         if (Math.abs(gap) > 0.001) { m.rot += gap * (1 - Math.exp(-dt * 4)); m.dirty = true; }
       }
       if (!m.dirty) return;
+      if (!started) { started = true; beginMiniPass(); }
       m.dirty = false;
-      if (miniW !== m.w || miniH !== m.h) {
-        miniW = m.w; miniH = m.h;
-        miniRenderer.setSize(m.w, m.h, false);
-        miniCamera.aspect = m.w / m.h;
-        miniCamera.updateProjectionMatrix();
-      }
+      const pr = renderer.getPixelRatio();
+      renderer.setViewport(0, 0, m.w / pr, m.h / pr);
+      renderer.setScissor(0, 0, m.w / pr, m.h / pr);
+      miniCamera.aspect = m.w / m.h;
+      miniCamera.updateProjectionMatrix();
       m.model.rotation.y = m.rot;
       m.model.visible = true;
-      miniRenderer.render(miniScene, miniCamera);
+      renderer.render(miniScene, miniCamera);
       m.model.visible = false;
       m.ctx.clearRect(0, 0, m.w, m.h);
-      m.ctx.drawImage(miniRenderer.domElement, 0, 0);
+      // WebGL dessine depuis le bas : la vignette est dans le coin inférieur gauche du canevas
+      m.ctx.drawImage(renderer.domElement, 0, bufSize.y - m.h, m.w, m.h, 0, 0, m.w, m.h);
       const c = miniCanvases[i];
       if (!c.dataset.drawn) { c.dataset.drawn = "1"; c.style.backgroundImage = "none"; }
     });
+    if (started) renderer.setScissorTest(false);
+  }
+
+  /* Le canevas principal doit être au moins aussi grand que la plus grande vignette */
+  function beginMiniPass() {
+    const needW = Math.max(...minis.map(m => m.w)), needH = Math.max(...minis.map(m => m.h));
+    renderer.getDrawingBufferSize(bufSize);
+    if (bufSize.x < needW || bufSize.y < needH) {
+      const pr = renderer.getPixelRatio();
+      renderer.setSize(Math.max(bufSize.x, needW) / pr, Math.max(bufSize.y, needH) / pr, false);
+      renderer.getDrawingBufferSize(bufSize);
+      mainW = 0; // la vue principale reprendra sa taille au retour
+    }
+    renderer.setScissorTest(true);
+  }
+
+  function leaveOverview() {
+    if (!renderer) return;
+    renderer.setScissorTest(false);
+    mainW = 0;
+    sizeRenderer();
   }
 
   /* ============ BOUCLE ============ */
@@ -421,6 +476,7 @@
 
   function tick(ts) {
     if (!visible) { loopRunning = false; return; }
+    if (lastTs && ts - lastTs < MIN_FRAME_MS) { requestAnimationFrame(tick); return; }
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
     if (state === OVERVIEW) renderMinis(dt); else renderMain(dt);
@@ -499,12 +555,18 @@
     if (!mobile) setOverviewOffset(0);
   }
 
-  /* Le défilement épinglé (position: sticky) exige qu'aucun parent ne coupe le débordement */
+  /* Le défilement épinglé (position: sticky) exige qu'aucun parent ne crée de zone de défilement.
+     overflow-x: clip coupe toujours le débordement horizontal (pas de scroll latéral sur mobile)
+     sans créer de zone de défilement, contrairement à hidden. */
   function fixStickyParents() {
     let el = section.parentElement;
     while (el && el !== document.documentElement) {
       const cs = getComputedStyle(el);
-      if (/(hidden|auto|scroll)/.test(cs.overflowY + cs.overflow)) el.style.setProperty("overflow", "visible", "important");
+      if (/(hidden|auto|scroll)/.test(cs.overflowX + " " + cs.overflowY)) {
+        const clipX = /(hidden|auto|scroll|clip)/.test(cs.overflowX);
+        el.style.setProperty("overflow-y", "visible", "important");
+        el.style.setProperty("overflow-x", clipX ? "clip" : "visible", "important");
+      }
       el = el.parentElement;
     }
   }
@@ -541,7 +603,7 @@
     if (widthChanged) { lastWidth = window.innerWidth; measureCardHeight(); }
     updateLayout(widthChanged);
     sizeRenderer();
-    if (state === OVERVIEW && miniRenderer) measureMinis();
+    if (state === OVERVIEW && minisReady) measureMinis();
     onScroll();
   }
   const queueResize = () => { if (resizeQueued) return; resizeQueued = true; requestAnimationFrame(onResize); };
@@ -626,7 +688,11 @@
     slideCards();
     updatePosters();
     if (isOverview) enterOverview();
-    else showProduct(next, smooth);
+    else {
+      if (prev === OVERVIEW) leaveOverview();
+      showProduct(next, smooth);
+    }
+    prefetchAround(next);
   }
 
   function goTo(i) {
