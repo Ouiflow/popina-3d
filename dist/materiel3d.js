@@ -23,7 +23,7 @@
   window.__materiel3dInit = true;
 
   /* ============ CONFIG ============ */
-  const GLB_BASE = "https://cdn.jsdelivr.net/gh/Ouiflow/popina-3d@ec6f822243241c1d780f430595468cbf6e9ff259/glb/";
+  const GLB_BASE = "https://cdn.jsdelivr.net/gh/Ouiflow/popina-3d@025df5b81a1774751ecfb3954aafffe4b5e62807/glb/";
   const THREE_BASE = "https://cdn.jsdelivr.net/npm/three@0.147.0/";
   const THREE_QUARTER = -0.55;
   /* Défilement : chaque produit occupe un écran de scroll. Vue d'ensemble : sur desktop, courte pause
@@ -143,10 +143,21 @@
   /* ============ THREE ============ */
   /* Netteté : jusqu'à ×2 sur ordinateur (écrans Retina), ×1,5 sur tactile (GPU de téléphone, batterie) */
   const pixelRatio = () => Math.min(window.devicePixelRatio || 1, FINE_POINTER ? 2 : 1.5);
-  /* Éclairage : lumière d'ambiance réduite, lumière principale renforcée → coques plus contrastées
-     (anthracite, relief), plus proches des rendus Blender fournis par Popina */
-  const LIGHT = { key: 1.6, fill: 0.35, amb: 0.1, env: 0.45 };
-  const MINI_LIGHT = { key: 1.4, fill: 0.3, amb: 0.15 };
+  /* Éclairage « studio » repris du fichier Blender de Popina (caisse_D3.blend) :
+     HDRI studio_small_06 (Poly Haven, CC0) réduite à 256 px, 2 lumières placées comme leurs area lights
+     (principale à gauche devant, contre-jour en haut à droite derrière), rendu des couleurs AgX comme Blender. */
+  const STUDIO = { hdr: GLB_BASE + "studio_256.hdr", exposure: 1.15, env: 1, lights: [[-0.73, 0.12, 0.67, 0.6], [0.4, 0.79, -0.47, 1.0]] };
+  /* AgX (tone mapping par défaut de Blender), absent de Three.js r147 : version de three r160, sous licence MIT */
+  const AGX_GLSL = `vec3 agxContrast(vec3 x){vec3 x2=x*x;vec3 x4=x2*x2;return 15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+0.4298*x2+0.1191*x-0.00232;}
+vec3 CustomToneMapping(vec3 color){
+ const mat3 S2R=mat3(vec3(0.6274,0.0691,0.0164),vec3(0.3293,0.9195,0.0880),vec3(0.0433,0.0113,0.8956));
+ const mat3 R2S=mat3(vec3(1.6605,-0.1246,-0.0182),vec3(-0.5876,1.1329,-0.1006),vec3(-0.0728,-0.0083,1.1187));
+ const mat3 Ins=mat3(vec3(0.856627153315983,0.137318972929847,0.11189821299995),vec3(0.0951212405381588,0.761241990602591,0.0767994186031903),vec3(0.0482516061458583,0.101439036467562,0.811302368396859));
+ const mat3 Outs=mat3(vec3(1.1271005818144368,-0.1413297634984383,-0.14132976349843826),vec3(-0.11060664309660323,1.157823702216272,-0.11060664309660294),vec3(-0.016493938717834573,-0.016493938717834257,1.2519364065950405));
+ color*=toneMappingExposure; color=S2R*color; color=Ins*color; color=max(color,1e-10); color=log2(color);
+ color=(color+12.47393)/16.5; color=clamp(color,0.,1.); color=agxContrast(color); color=Outs*color;
+ color=pow(max(vec3(0.),color),vec3(2.2)); color=R2S*color; return clamp(color,0.,1.);}`;
+  let envPromise = null;
   /* Vignettes : rendues 2× plus grandes puis réduites (texte des écrans net, rendu seulement quand elles bougent) */
   const MINI_SS = 2;
 
@@ -169,43 +180,49 @@
       .then(() => Promise.all([
         loadScript(THREE_BASE + "examples/js/loaders/GLTFLoader.js"),
         loadScript(THREE_BASE + "examples/js/loaders/DRACOLoader.js"),
-        loadScript(THREE_BASE + "examples/js/environments/RoomEnvironment.js")
+        loadScript(THREE_BASE + "examples/js/environments/RoomEnvironment.js"),
+        loadScript(THREE_BASE + "examples/js/loaders/RGBELoader.js")
       ]))
       .then(initThree)
       .catch(err => console.warn("materiel3d : Three.js non chargé, images de secours conservées", err));
     return threePromise;
   }
 
-  function envTexture(r) {
-    const pm = new THREE.PMREMGenerator(r);
-    const t = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
-    pm.dispose();
-    return t;
+  /* Environnement studio (HDRI) ; si le fichier ne charge pas, éclairage de pièce générique */
+  function loadEnvironment(r) {
+    return new Promise(resolve => {
+      const pm = new THREE.PMREMGenerator(r);
+      const fallback = () => { const t = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture; pm.dispose(); resolve(t); };
+      try {
+        new THREE.RGBELoader().load(STUDIO.hdr, hdr => {
+          hdr.mapping = THREE.EquirectangularReflectionMapping;
+          const t = pm.fromEquirectangular(hdr).texture; hdr.dispose(); pm.dispose(); resolve(t);
+        }, undefined, err => { console.warn("materiel3d : HDRI non chargée, éclairage de secours", err); fallback(); });
+      } catch (e) { fallback(); }
+    });
   }
 
-  /* Même structure de lumières pour la vue principale et les vignettes (seules les intensités changent) :
-     les shaders compilés une fois servent aux deux scènes. */
-  function addLights(s, key, fill, amb) {
-    const k = new THREE.DirectionalLight(0xffffff, key); k.position.set(2, 3, 2); s.add(k);
-    const f = new THREE.DirectionalLight(0xffffff, fill); f.position.set(-2, 1, -2); s.add(f);
-    s.add(new THREE.AmbientLight(0xffffff, amb));
+  /* Mêmes lumières pour la vue principale et les vignettes : les shaders compilés une fois servent aux deux scènes */
+  function addLights(s) {
+    STUDIO.lights.forEach(([x, y, z, i]) => { const l = new THREE.DirectionalLight(0xffffff, i); l.position.set(x, y, z); s.add(l); });
   }
 
   function setupRenderer(r) {
     r.outputEncoding = THREE.sRGBEncoding;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.0;
+    r.toneMapping = THREE.CustomToneMapping;
+    r.toneMappingExposure = STUDIO.exposure;
     r.setClearColor(0x000000, 0);
   }
 
   function initThree() {
+    THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment
+      .replace("vec3 CustomToneMapping( vec3 color ) { return color; }", AGX_GLSL);
     renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true, powerPreference: "high-performance" });
     setupRenderer(renderer);
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-    envTex = envTexture(renderer);
-    scene.environment = envTex;
-    addLights(scene, LIGHT.key, LIGHT.fill, LIGHT.amb);
+    envPromise = loadEnvironment(renderer).then(t => { envTex = t; scene.environment = t; if (miniScene) miniScene.environment = t; return t; });
+    addLights(scene);
     const draco = new THREE.DRACOLoader();
     draco.setDecoderPath(THREE_BASE + "examples/js/libs/draco/gltf/");
     loader = new THREE.GLTFLoader();
@@ -250,7 +267,7 @@
               [m.emissiveMap, m.map].forEach(t => { if (t && t.anisotropy !== aniso) { t.anisotropy = aniso; t.needsUpdate = true; } });
             }
             else {
-              m.envMapIntensity = LIGHT.env;
+              m.envMapIntensity = STUDIO.env;
               if (m.userData && m.userData.m3dFront) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }
             }
           });
@@ -335,7 +352,8 @@
     const p = products[idx];
     targetCamera(p);
     if (currentModel && !loaded.has(p.id)) { scene.remove(currentModel); currentModel = null; }
-    loadProduct(p).then(entry => {
+    // le modèle n'apparaît qu'avec l'éclairage studio prêt (sinon il changerait d'aspect à l'écran)
+    Promise.all([loadProduct(p), envPromise]).then(([entry]) => {
       if (!entry || state !== idx) return;
       if (currentModel && currentModel !== entry.root) scene.remove(currentModel);
       currentModel = entry.root;
@@ -386,7 +404,7 @@
     bufSize = new THREE.Vector2();
     miniScene = new THREE.Scene();
     miniScene.environment = envTex;
-    addLights(miniScene, MINI_LIGHT.key, MINI_LIGHT.fill, MINI_LIGHT.amb);
+    addLights(miniScene);
     miniCamera = new THREE.PerspectiveCamera(28, 11 / 12, 0.1, 100);
     miniCamera.position.set(0, 0.1, (0.9 / Math.tan(miniCamera.fov * Math.PI / 360)) * 1.15);
     miniCamera.lookAt(0, 0, 0);
@@ -448,6 +466,8 @@
       renderer.setScissor(0, 0, rw / pr, rh / pr);
       miniCamera.aspect = m.w / m.h;
       miniCamera.updateProjectionMatrix();
+      // cadrage serré, desserré pour les appareils larges (caisse) : même marge que la vue principale
+      miniCamera.position.z = (0.9 / Math.tan(miniCamera.fov * Math.PI / 360)) * Math.max(1.15, products[i].fit * 0.98);
       m.model.rotation.y = m.rot;
       m.model.visible = true;
       renderer.render(miniScene, miniCamera);
