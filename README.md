@@ -88,3 +88,21 @@ Mettre à jour le script :
 - v1.11.0 (01/12/2026) : écran du P2 Lite SE sombre bord à bord (le fond gris clair formait un liseré dans la façade noire).
 - v1.12.0 (01/12/2026) : écrans des 3 terminaux sur fond noir pur (#000), comme la façade : plus de rectangle gris autour du contenu.
 - v1.13.0 (01/12/2026) : vignettes de la vue d'ensemble nettes (rendu suréchantillonné ×2 puis réduit, filtrage anisotrope ×8 sur les textures d'écran, appareils cadrés un peu plus grand).
+
+## Qualité des modèles (02/12/2026, v1.14.0)
+
+Retour Popina : textures pixellisées sur le pied de la D3, bande « popina » derrière l'écran trop claire, gris différent
+de leur fichier. Analyse du `.blend` d'origine (`tools/` et notes ci-dessous) :
+- les matériaux du GLB sont identiques à ceux du `.blend` ; l'écart venait de l'éclairage et du rendu des couleurs :
+  Blender = Cycles + **AgX** + HDRI **studio_small_06** + 2 area lights ; le site = éclairage de pièce générique + ACES ;
+- la texture « striée » (pied + bande arrière) était une **photo floue d'un Sunmi P3H** (2764×496, texte « SUNMI P3H »
+  et icône iOS compris).
+
+Corrections :
+- `glb/studio_256.hdr` : leur HDRI (Poly Haven, CC0) réduite à 256×128 (108 Ko, rendu identique à la 512) ;
+- `dist/materiel3d.js` : AgX (porté de three r160, MIT), 2 lumières placées comme leurs area lights (repère caméra),
+  le modèle n'apparaît qu'une fois l'éclairage prêt (sinon visuel de repli), éclairage générique en secours ;
+- `screens/brushed_anthracite.jpg` : aluminium brossé anthracite généré (`tools/brushed.py`), remplace la photo sur
+  `texture_strie` et `texture_strie.001` (métal 0,5, rugosité 0,38). D3 : 685 → 668 Ko.
+- Outils : `tools/render.py` (rendu identique au site, variable RCFG pour tester un éclairage),
+  `tools/brushed.py`. Patch : `screens/patch_materials.py` accepte `texture` (remplacement de texture, images dédoublonnées).

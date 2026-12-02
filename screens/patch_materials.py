@@ -2,6 +2,7 @@
 Usage : python3 patch_materials.py src.glb dst.glb config.json
 config : {"NomMatériau": {"screen": "keep" | "image.jpg", "emissive": 1.0, "rough": 0.45, "metal": 0, "spec": 0.25}, ...}
 - screen : l'image (existante ou nouvelle) devient émissive, couleur de base noire, texture bloquée au bord
+- texture : remplace la texture de couleur (tint : facteur de couleur optionnel)
 - front : marqué extras.m3dFront, le script materiel3d.js le dessine devant la coque (surfaces quasi coplanaires)
 - hide : matériau rendu invisible (géométrie parasite qui traverse une autre surface)
 - rough / metal / spec : rugosité, métallique, intensité spéculaire (KHR_materials_specular)
@@ -13,6 +14,15 @@ j = json.loads(d[20:20 + l]); b = d[20 + l + 8:]
 views = [b[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']] for v in j['bufferViews']]
 j.setdefault('samplers', []).append({"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071})
 clamp = len(j['samplers']) - 1
+_imgcache = {}
+def add_image(path, name):
+    """Ajoute une image une seule fois, même si plusieurs matériaux l'utilisent."""
+    if path in _imgcache: return _imgcache[path]
+    data = open(path, 'rb').read(); views.append(data)
+    j['bufferViews'].append({"buffer": 0, "byteLength": len(data)})
+    j['images'].append({"name": name, "mimeType": 'image/png' if path.endswith('.png') else 'image/jpeg', "bufferView": len(j['bufferViews']) - 1})
+    _imgcache[path] = len(j['images']) - 1
+    return _imgcache[path]
 def use_ext(n):
     if n not in j.setdefault('extensionsUsed', []): j['extensionsUsed'].append(n)
 for name, c in cfg.items():
@@ -34,6 +44,14 @@ for name, c in cfg.items():
             mat['emissiveTexture'] = {"index": t}; e = c.get('emissive', 1.0); mat['emissiveFactor'] = [e, e, e]
             mat.get('extensions', {}).pop('KHR_materials_emissive_strength', None)
             c = {"rough": 0.5, "metal": 0, "spec": 0.25, **c}
+        if 'texture' in c:
+            # remplace la texture de couleur (répétition conservée) : ex. photo floue → texture propre
+            img = add_image(c['texture'], "tex_" + name)
+            old = pbr.get('baseColorTexture', {}).get('index')
+            samp = j['textures'][old].get('sampler', 0) if old is not None else 0
+            j['textures'].append({"sampler": samp, "source": img})
+            pbr['baseColorTexture'] = {"index": len(j['textures']) - 1}
+            if 'tint' in c: pbr['baseColorFactor'] = [c['tint'], c['tint'], c['tint'], 1]
         if c.get('front'):
             mat.setdefault('extras', {})['m3dFront'] = True
         if c.get('hide'):
