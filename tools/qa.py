@@ -10,7 +10,8 @@ prefix = sys.argv[1]
 js = open(sys.argv[2], encoding="utf-8").read() if len(sys.argv) > 2 and sys.argv[2] not in ("", "-") else None
 mobile = len(sys.argv) > 3 and sys.argv[3] == "mobile"
 block = len(sys.argv) > 4 and sys.argv[4] == "bloque"
-URL = "https://popina-staging.webflow.io/?qa=" + prefix
+import os
+URL = os.environ.get("QA_PAGE", "https://popina-staging.webflow.io/") + "?qa=" + prefix
 INIT = """window.__lt=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__lt.push(e.duration))).observe({type:'longtask',buffered:true});
 window.__ctx=0;const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){if(/webgl/.test(t)&&!this.__c){this.__c=1;window.__ctx++;}return g.call(this,t,...a)};"""
 GO = """(k)=>{const s=document.querySelector('[data-materiel3d]'); const st=s.querySelector('.materiel3d_stage');
@@ -32,7 +33,7 @@ with sync_playwright() as pw:
     if js:
         def doc(route):
             r = route.fetch(); body = re.sub(r'(<script[^>]*materiel3d\.js[^>]*?)\s+integrity="[^"]*"', r"\1", r.text()); route.fulfill(response=r, body=body)
-        pg.route("https://popina-staging.webflow.io/?*", doc)
+        pg.route(URL.split("?")[0] + "?*", doc)
         pg.route("**/popina-3d@*/dist/materiel3d.js", lambda r: r.fulfill(status=200, body=js, headers={"Content-Type": "application/javascript", "Access-Control-Allow-Origin": "*"}))
     if block: pg.route("**/three@0.147.0/**", lambda r: r.abort())
     pg.goto(URL, wait_until="networkidle")
