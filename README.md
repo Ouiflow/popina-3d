@@ -106,3 +106,14 @@ Corrections :
   `texture_strie` et `texture_strie.001` (métal 0,5, rugosité 0,38). D3 : 685 → 668 Ko.
 - Outils : `tools/render.py` (rendu identique au site, variable RCFG pour tester un éclairage),
   `tools/brushed.py`. Patch : `screens/patch_materials.py` accepte `texture` (remplacement de texture, images dédoublonnées).
+
+## Version expérimentale « réalisme » (03/12/2026)
+
+`dist/materiel3d-exp.js`, branché uniquement sur la page Webflow `/test-3d-realiste` (script « Materiel3DTest »).
+La home reste sur `dist/materiel3d.js`. Ajouts par rapport à la v1.14.0 :
+- grain microbillé procédural sur les coques (relief 0,00015 u, fréquence 360, variation de brillance ±5 %),
+  calculé dans le shader : aucun fichier de texture en plus ;
+- ombre de contact douce sous l'appareil (dégradé radial généré dans le navigateur) ;
+- vitre sur les écrans (vernis clearcoat) : reflets du studio sur l'écran ;
+- HDRI 512 (`glb/studio_512.hdr`, 425 Ko au lieu de 108 Ko) pour des reflets plus nets.
+Tests de réglages : `tools/render.py` avec RCFG `grain`, `gscale`, `rvar`, `shadow`, `glass`.
