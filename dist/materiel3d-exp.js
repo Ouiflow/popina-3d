@@ -229,20 +229,16 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
     const w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr);
     if (!w || !h) return;
     if (w !== sq.w || h !== sq.h) { el.width = sq.w = w; el.height = sq.h = h; sq.pos = -1; }
-    if (Math.abs(pos - sq.pos) < 0.004) return;
-    sq.pos = pos;
-    const n = sq.t.n, i0 = Math.floor(pos) % n, i1 = (i0 + 1) % n, f = pos - Math.floor(pos);
+    // calage net sur l'image la plus proche (un fondu entre deux angles dédouble l'appareil)
+    const n = sq.t.n, i0 = Math.round(pos) % n;
     if (i0 !== sq.i0) { sq.i0 = i0; keepNear(sq, i0); }
-    const A = sq.bmps[i0], B = sq.bmps[i1];
+    const img = sq.bmps[i0] || nearestBmp(sq, i0); if (!img) return;
+    if (img === sq.drawn && sq.pos !== -1) return;
+    sq.pos = pos; sq.drawn = img;
     const c = sq.ctx; c.clearRect(0, 0, w, h);
-    const base = A || nearestBmp(sq, i0); if (!base) return;
-    const k = Math.min(w / base.width, h / base.height), dw = base.width * k, dh = base.height * k, x = (w - dw) / 2, y = (h - dh) / 2;
+    const k = Math.min(w / img.width, h / img.height), dw = img.width * k, dh = img.height * k;
     c.imageSmoothingQuality = "high";
-    if (A && B && f > 0.01) {
-      c.globalAlpha = 1; c.drawImage(A, x, y, dw, dh);
-      c.globalAlpha = f; c.drawImage(B, x, y, dw, dh);
-      c.globalAlpha = 1;
-    } else c.drawImage(base, x, y, dw, dh);
+    c.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
   }
   function drawSeqMini(i) {
     const sq = seqs.get(products[i].id), m = minis[i];
@@ -504,7 +500,7 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
     zoom += (zoomT - zoom) * k;
     camera.position.set(0, camY, camDist * zoom);
     camera.lookAt(0, lookY, 0);
-    if (!dragging && !REDUCE_MOTION) rotation.y += dt * 0.12;
+    if (!dragging && !REDUCE_MOTION && !activeSeq) rotation.y += dt * 0.12;
     if (!dragging) { userRot += userVel * dt; userVel *= Math.exp(-dt * 3.5); }
     const kt = 1 - Math.exp(-dt * 5);
     tiltX += (tiltXT - tiltX) * kt;
