@@ -24,7 +24,7 @@
   window.__materiel3dInit = true;
 
   /* ============ CONFIG ============ */
-  const GLB_BASE = "https://cdn.jsdelivr.net/gh/Ouiflow/popina-3d@cf7f332c342a858ee63adf9abd6ca5651db2f2ea/glb/";
+  const GLB_BASE = "https://cdn.jsdelivr.net/gh/Ouiflow/popina-3d@7baf9788a00a8551f3cb49147cba3d7a63649d0c/glb/";
   const THREE_BASE = "https://cdn.jsdelivr.net/npm/three@0.147.0/";
   const THREE_QUARTER = -0.55;
   /* Défilement : chaque produit occupe un écran de scroll. Vue d'ensemble : sur desktop, courte pause
@@ -180,6 +180,34 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
   vec3 g=sign(det)*(hx*r1+hy*r2); normal=normalize(abs(det)*normal-g*${REAL.grain.toFixed(6)}); }`);
     };
     m.customProgramCacheKey = () => "m3d-grain";
+  }
+  /* Rotation précalculée (rendu Cycles depuis le .blend de Popina) : une série d'images remplace le modèle
+     temps réel pour les produits listés ici. Image i = appareil tourné de i × 360/n degrés. */
+  const TURN = { "caisse_sunmi_D3.glb": { url: GLB_BASE + "turntable/d3/f", n: 36, ext: ".webp", start: 0 } };
+  const seqs = new Map();
+  let activeSeq = null;
+  function seqFor(p) {
+    const t = TURN[p.glb]; if (!t) return null;
+    let sq = seqs.get(p.id); if (sq) return sq;
+    const el = document.createElement("img");
+    el.className = "m3d-poster m3d-seq"; el.alt = ""; el.setAttribute("aria-hidden", "true"); el.draggable = false;
+    viz.insertBefore(el, canvas3d);
+    sq = { t, el, imgs: [], idx: t.start, first: null, all: null };
+    const pad = i => String(i).padStart(2, "0");
+    const load = i => new Promise(res => { const im = new Image(); im.decoding = "async"; im.onload = im.onerror = () => res(im); im.src = t.url + pad(i) + t.ext; sq.imgs[i] = im; });
+    sq.first = load(t.start).then(() => { el.src = sq.imgs[t.start].src; return sq; });
+    sq.all = sq.first.then(() => Promise.all(Array.from({ length: t.n }, (_, i) => i === t.start ? null : load(i)))).then(() => sq);
+    seqs.set(p.id, sq);
+    return sq;
+  }
+  function drawSeqMini(i) {
+    const sq = seqs.get(products[i].id), m = minis[i];
+    if (!sq || !m.ctx || !m.w) return;
+    const im = sq.imgs[sq.t.start]; if (!im || !im.naturalWidth) return;
+    const k = Math.min(m.w / im.naturalWidth, m.h / im.naturalHeight);
+    const w = im.naturalWidth * k, h = im.naturalHeight * k;
+    m.ctx.clearRect(0, 0, m.w, m.h); m.ctx.drawImage(im, (m.w - w) / 2, (m.h - h) / 2, w, h);
+    const c = miniCanvases[i]; c.dataset.drawn = "1"; c.style.backgroundImage = "none";
   }
   let shadowTexture = null;
   function contactShadow(model) {
@@ -359,6 +387,7 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
     const wanted = idx >= N - 1 ? products.map(p => p.i) : [idx + 1, idx - 1];
     wanted.forEach(k => {
       const p = products[k];
+      if (p && TURN[p.glb]) { idle(() => seqFor(p)); return; }
       if (p && !loading.has(p.id)) idle(() => loadProduct(p));
     });
   }
@@ -367,6 +396,7 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
   function updatePosters() {
     const idx = Math.min(state, N - 1);
     posters.forEach((img, i) => img.classList.toggle("is-shown", i === idx && !ready3d.has(i)));
+    seqs.forEach(sq => sq.el.classList.toggle("is-shown", sq === activeSeq && state !== OVERVIEW));
   }
 
   function targetCamera(p) {
@@ -390,6 +420,20 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
     if (!threeReady || idx >= N) return;
     const p = products[idx];
     targetCamera(p);
+    const sq = seqFor(p);
+    if (sq) {
+      // produit en rotation précalculée : pas de modèle temps réel
+      if (currentModel) { scene.remove(currentModel); currentModel = null; }
+      activeSeq = sq;
+      sq.first.then(() => {
+        if (state !== idx) return;
+        ready3d.add(idx); updatePosters();
+        userRot = 0; userVel = 0; rotation.y = THREE_QUARTER;
+      });
+      sq.all.then(() => {});
+      return;
+    }
+    activeSeq = null; updatePosters();
     if (currentModel && !loaded.has(p.id)) { scene.remove(currentModel); currentModel = null; }
     // le modèle n'apparaît qu'avec l'éclairage studio prêt (sinon il changerait d'aspect à l'écran)
     Promise.all([loadProduct(p), envPromise]).then(([entry]) => {
@@ -424,6 +468,12 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
     tiltY += (tiltYT - tiltY) * kt;
     entryY *= Math.exp(-dt * 6);
     entrySpin *= Math.exp(-dt * 5);
+    if (activeSeq) {
+      const n = activeSeq.t.n, a = rotation.y + userRot + tiltY - THREE_QUARTER;
+      const k = ((activeSeq.t.start + Math.round(a / (2 * Math.PI / n))) % n + n) % n;
+      const im = activeSeq.imgs[k];
+      if (k !== activeSeq.idx && im && im.complete && im.naturalWidth) { activeSeq.idx = k; activeSeq.el.src = im.src; }
+    }
     if (currentModel) {
       currentModel.rotation.y = rotation.y + userRot + tiltY + entrySpin;
       currentModel.rotation.x = tiltX;
@@ -451,6 +501,8 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
       const m = minis[i];
       m.ctx = c.getContext("2d");
       m.ctx.imageSmoothingEnabled = true; m.ctx.imageSmoothingQuality = "high";
+      const sq = seqFor(products[i]);
+      if (sq) { sq.first.then(() => drawSeqMini(i)); return; }
       loadProduct(products[i]).then(entry => {
         if (!entry) return;
         const clone = entry.root.clone(true);
@@ -472,6 +524,7 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
       if (c.width !== w) c.width = w;
       if (c.height !== h) c.height = h;
       minis[i].w = w; minis[i].h = h; minis[i].dirty = true;
+      drawSeqMini(i);
     });
   }
 
