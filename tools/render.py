@@ -27,6 +27,25 @@ vec3 CustomToneMapping(vec3 color){
  color=pow(max(vec3(0.),color),vec3(2.2)); color=R2S*color; return clamp(color,0.,1.);}`;
 if(C.tone==='agx') THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',AGX);
 const L={env:C.envI};
+const GRAIN_FN=`varying vec3 vGrainPos;
+float gh(vec3 p){p=fract(p*0.3183099+.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+function addGrain(m,strength,scale,rvar){
+ m.onBeforeCompile=sh=>{ sh.uniforms.uGrain={value:strength}; sh.uniforms.uScale={value:scale}; sh.uniforms.uRvar={value:rvar};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>\nvarying vec3 vGrainPos;`).replace('#include <begin_vertex>',`#include <begin_vertex>\nvGrainPos=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));`);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nuniform float uGrain;uniform float uScale;uniform float uRvar;\n`+GRAIN_FN)
+   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*(1.0+uRvar*(gn(vGrainPos*uScale*0.25)-0.5)),0.04,1.0);`)
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ { float h=gn(vGrainPos*uScale)*0.6+gn(vGrainPos*uScale*2.7)*0.4;
+   vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition); float hx=dFdx(h),hy=dFdy(h);
+   vec3 r1=cross(dpy,normal),r2=cross(normal,dpx); float det=dot(dpx,r1);
+   vec3 g=sign(det)*(hx*r1+hy*r2); normal=normalize(abs(det)*normal-g*uGrain); }`); };
+ m.customProgramCacheKey=()=>'grain'+strength+'_'+scale; m.needsUpdate=true; }
+function shadowTex(){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
+ const g=x.createRadialGradient(128,128,0,128,128,128); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(0.45,'rgba(0,0,0,0.55)'); g.addColorStop(1,'rgba(0,0,0,0)');
+ x.fillStyle=g; x.fillRect(0,0,256,256); const t=new THREE.CanvasTexture(c); return t; }
 const draco=new THREE.DRACOLoader(); draco.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/draco/gltf/");
 const loader=new THREE.GLTFLoader(); loader.setDRACOLoader(draco);
 window.go=async(ps,size)=>{ const out={};
@@ -42,15 +61,22 @@ window.go=async(ps,size)=>{ const out={};
    (Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{ if(!m) return;
     if(m.emissiveMap){ m.toneMapped=false; if(m.color) m.color.setRGB(0,0,0); m.emissive.setRGB(1,1,1); m.emissiveIntensity=1; m.envMapIntensity=0; m.roughness=1; if(m.specularIntensity!==undefined) m.specularIntensity=0; m.polygonOffset=true; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-8; }
     else { m.envMapIntensity=L.env; if(m.userData&&m.userData.m3dFront){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-4;} }
-    ["map","emissiveMap"].forEach(k=>{ if(m[k]){ m[k].anisotropy=aniso; m[k].needsUpdate=true; } }); }); });
+    ["map","emissiveMap"].forEach(k=>{ if(m[k]){ m[k].anisotropy=aniso; m[k].needsUpdate=true; } });
+    if(m.emissiveMap && C.glass){ m.clearcoat=1; m.clearcoatRoughness=0.06; m.envMapIntensity=C.glass; }
+    if(!m.emissiveMap && C.grain && !(m.name||'').startsWith('material')){ const metal=(m.metalness||0)>0.3; addGrain(m, C.grain*(metal?0.6:1), C.gscale||90, C.rvar||0.25); }
+   }); });
   const diag=b=>b.getSize(new THREE.Vector3()).length(); const main=meshes.reduce((a,m)=>diag(m.box)>diag(a.box)?m:a,meshes[0]);
   const zone=main.box.clone().expandByScalar(diag(main.box)*0.25);
   meshes.forEach(m=>{ if(!zone.containsPoint(m.box.getCenter(new THREE.Vector3()))&&m.n.parent) m.n.parent.remove(m.n); });
   const s=new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()); model.scale.setScalar(1.8/Math.max(s.x,s.y,s.z));
   model.position.sub(new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3()));
+  const holder=new THREE.Group(); holder.add(model);
+  if(C.shadow){ const bb=new THREE.Box3().setFromObject(model); const sz=bb.getSize(new THREE.Vector3());
+   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:shadowTex(),transparent:true,opacity:C.shadow,depthWrite:false,toneMapped:false,color:0x000000}));
+   pl.rotation.x=-Math.PI/2; pl.position.y=bb.min.y+0.002; pl.scale.set(sz.x*1.35,sz.z*1.35,1); pl.renderOrder=-1; holder.add(pl); }
   const sc=new THREE.Scene(); sc.environment=env;
   C.lights.forEach(([x,y,z,i])=>{ const l=new THREE.DirectionalLight(0xffffff,i); l.position.set(x,y,z); sc.add(l); }); if(C.amb) sc.add(new THREE.AmbientLight(0xffffff,C.amb)); if(C.envRot) sc.environment && (env.rotation=C.envRot);
-  const g=new THREE.Group(); g.add(model); g.rotation.y=-0.55; sc.add(g);
+  const g=new THREE.Group(); g.add(holder); g.rotation.y=-0.55; sc.add(g);
   const cam=new THREE.PerspectiveCamera(28,1,0.1,100); cam.position.set(0,p.camY,(0.9/Math.tan(14*Math.PI/180))*p.fit); cam.lookAt(0,p.lookY,0);
   r.render(sc,cam); out[p.id]=canvas.toDataURL('image/png'); }
  return out; };
