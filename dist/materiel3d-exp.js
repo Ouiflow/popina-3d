@@ -24,7 +24,7 @@
   window.__materiel3dInit = true;
 
   /* ============ CONFIG ============ */
-  const GLB_BASE = "https://cdn.jsdelivr.net/gh/Ouiflow/popina-3d@7baf9788a00a8551f3cb49147cba3d7a63649d0c/glb/";
+  const GLB_BASE = "https://cdn.jsdelivr.net/gh/Ouiflow/popina-3d@090779ed909f5d3a95a3018270e0a3efcd766ec9/glb/";
   const THREE_BASE = "https://cdn.jsdelivr.net/npm/three@0.147.0/";
   const THREE_QUARTER = -0.55;
   /* Défilement : chaque produit occupe un écran de scroll. Vue d'ensemble : sur desktop, courte pause
@@ -183,29 +183,73 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
   }
   /* Rotation précalculée (rendu Cycles depuis le .blend de Popina) : une série d'images remplace le modèle
      temps réel pour les produits listés ici. Image i = appareil tourné de i × 360/n degrés. */
-  const TURN = { "caisse_sunmi_D3.glb": { url: GLB_BASE + "turntable/d3/f", n: 36, ext: ".webp", start: 0 } };
+  const TURN = { "caisse_sunmi_D3.glb": { url: GLB_BASE + "turntable/d3/f", n: 72, ext: ".webp", start: 0 } };
   const seqs = new Map();
   let activeSeq = null;
   function seqFor(p) {
     const t = TURN[p.glb]; if (!t) return null;
     let sq = seqs.get(p.id); if (sq) return sq;
-    const el = document.createElement("img");
-    el.className = "m3d-poster m3d-seq"; el.alt = ""; el.setAttribute("aria-hidden", "true"); el.draggable = false;
+    // canevas 2D : images décodées une fois (ImageBitmap) puis fondu entre les deux images voisines
+    const el = document.createElement("canvas");
+    el.className = "m3d-poster m3d-seq"; el.setAttribute("aria-hidden", "true");
     viz.insertBefore(el, canvas3d);
-    sq = { t, el, imgs: [], idx: t.start, first: null, all: null };
+    // fichiers gardés compressés (blobs) ; seules les images proches de l'angle affiché sont décodées
+    sq = { t, el, ctx: el.getContext("2d"), blobs: new Array(t.n), bmps: new Array(t.n), dec: new Set(), pos: -1, w: 0, h: 0, first: null, all: null };
     const pad = i => String(i).padStart(2, "0");
-    const load = i => new Promise(res => { const im = new Image(); im.decoding = "async"; im.onload = im.onerror = () => res(im); im.src = t.url + pad(i) + t.ext; sq.imgs[i] = im; });
-    sq.first = load(t.start).then(() => { el.src = sq.imgs[t.start].src; return sq; });
-    sq.all = sq.first.then(() => Promise.all(Array.from({ length: t.n }, (_, i) => i === t.start ? null : load(i)))).then(() => sq);
+    const load = i => fetch(t.url + pad(i) + t.ext).then(r => r.blob())
+      .then(b => { sq.blobs[i] = b; if (i === t.start) return decodeSeq(sq, i); }).catch(() => {});
+    sq.first = load(t.start).then(() => sq);
+    // le reste par lots de 6 pour ne pas saturer le réseau
+    sq.all = sq.first.then(async () => {
+      const rest = Array.from({ length: t.n }, (_, i) => (t.start + i) % t.n).slice(1);
+      for (let j = 0; j < rest.length; j += 6) await Promise.all(rest.slice(j, j + 6).map(load));
+      return sq;
+    });
     seqs.set(p.id, sq);
     return sq;
+  }
+  const SEQ_KEEP = 8;
+  function decodeSeq(sq, i) {
+    if (sq.bmps[i] || sq.dec.has(i) || !sq.blobs[i]) return;
+    sq.dec.add(i);
+    return createImageBitmap(sq.blobs[i]).then(bm => { sq.bmps[i] = bm; sq.pos = -1; }).catch(() => {}).finally(() => sq.dec.delete(i));
+  }
+  function keepNear(sq, i0) {
+    const n = sq.t.n, dist = j => Math.min((j - i0 + n) % n, (i0 - j + n) % n);
+    for (let d = -2; d <= 3; d++) decodeSeq(sq, (i0 + d + n) % n);
+    sq.bmps.forEach((bm, j) => { if (bm && j !== sq.t.start && dist(j) > SEQ_KEEP) { bm.close && bm.close(); sq.bmps[j] = undefined; } });
+  }
+  function nearestBmp(sq, i) {
+    const n = sq.t.n;
+    for (let d = 0; d < n; d++) { const a = sq.bmps[(i + d) % n] || sq.bmps[(i - d + n) % n]; if (a) return a; }
+    return null;
+  }
+  function drawSeq(sq, pos) {
+    const el = sq.el, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr);
+    if (!w || !h) return;
+    if (w !== sq.w || h !== sq.h) { el.width = sq.w = w; el.height = sq.h = h; sq.pos = -1; }
+    if (Math.abs(pos - sq.pos) < 0.004) return;
+    sq.pos = pos;
+    const n = sq.t.n, i0 = Math.floor(pos) % n, i1 = (i0 + 1) % n, f = pos - Math.floor(pos);
+    if (i0 !== sq.i0) { sq.i0 = i0; keepNear(sq, i0); }
+    const A = sq.bmps[i0], B = sq.bmps[i1];
+    const c = sq.ctx; c.clearRect(0, 0, w, h);
+    const base = A || nearestBmp(sq, i0); if (!base) return;
+    const k = Math.min(w / base.width, h / base.height), dw = base.width * k, dh = base.height * k, x = (w - dw) / 2, y = (h - dh) / 2;
+    c.imageSmoothingQuality = "high";
+    if (A && B && f > 0.01) {
+      c.globalAlpha = 1; c.drawImage(A, x, y, dw, dh);
+      c.globalAlpha = f; c.drawImage(B, x, y, dw, dh);
+      c.globalAlpha = 1;
+    } else c.drawImage(base, x, y, dw, dh);
   }
   function drawSeqMini(i) {
     const sq = seqs.get(products[i].id), m = minis[i];
     if (!sq || !m.ctx || !m.w) return;
-    const im = sq.imgs[sq.t.start]; if (!im || !im.naturalWidth) return;
-    const k = Math.min(m.w / im.naturalWidth, m.h / im.naturalHeight);
-    const w = im.naturalWidth * k, h = im.naturalHeight * k;
+    const im = sq.bmps[sq.t.start]; if (!im) return;
+    const k = Math.min(m.w / im.width, m.h / im.height);
+    const w = im.width * k, h = im.height * k;
     m.ctx.clearRect(0, 0, m.w, m.h); m.ctx.drawImage(im, (m.w - w) / 2, (m.h - h) / 2, w, h);
     const c = miniCanvases[i]; c.dataset.drawn = "1"; c.style.backgroundImage = "none";
   }
@@ -430,7 +474,6 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
         ready3d.add(idx); updatePosters();
         userRot = 0; userVel = 0; rotation.y = THREE_QUARTER;
       });
-      sq.all.then(() => {});
       return;
     }
     activeSeq = null; updatePosters();
@@ -470,9 +513,8 @@ float gn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.-2.*f);
     entrySpin *= Math.exp(-dt * 5);
     if (activeSeq) {
       const n = activeSeq.t.n, a = rotation.y + userRot + tiltY - THREE_QUARTER;
-      const k = ((activeSeq.t.start + Math.round(a / (2 * Math.PI / n))) % n + n) % n;
-      const im = activeSeq.imgs[k];
-      if (k !== activeSeq.idx && im && im.complete && im.naturalWidth) { activeSeq.idx = k; activeSeq.el.src = im.src; }
+      const pos = ((activeSeq.t.start + a / (2 * Math.PI / n)) % n + n) % n;
+      drawSeq(activeSeq, pos);
     }
     if (currentModel) {
       currentModel.rotation.y = rotation.y + userRot + tiltY + entrySpin;
