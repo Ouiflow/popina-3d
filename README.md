@@ -89,6 +89,12 @@ Mettre à jour le script :
 - v1.12.0 (01/12/2026) : écrans des 3 terminaux sur fond noir pur (#000), comme la façade : plus de rectangle gris autour du contenu.
 - v1.13.0 (01/12/2026) : vignettes de la vue d'ensemble nettes (rendu suréchantillonné ×2 puis réduit, filtrage anisotrope ×8 sur les textures d'écran, appareils cadrés un peu plus grand).
 
+- v1.15.0 (04/12/2026) : écrans redessinés d'après les captures de l'app Popina fournies par Fabien, en gros et sans éléments coupés.
+  P2 Lite SE : prise de commande (Table 2, grille des cafés) ; P2 Mini : liste des commandes (tables colorées) ;
+  arrière de la D3 : afficheur client (ticket et total 42,00 €). Sources `screens/p2lv3.html`, `tonev3.html`, `d3backv3.html`
+  (export `python3 shot1.py …` depuis `screens/`), appliquées par `tools/swap_screens.py` (remplace seulement l'image d'un matériau).
+  Les captures brutes restent dans `screens/v3/` ; l'essai avec captures brutes (`glb/ecrans-v3/`, `dist/materiel3d-ecrans.js`) est abandonné.
+
 ## Qualité des modèles (02/12/2026, v1.14.0)
 
 Retour Popina : textures pixellisées sur le pied de la D3, bande « popina » derrière l'écran trop claire, gris différent
